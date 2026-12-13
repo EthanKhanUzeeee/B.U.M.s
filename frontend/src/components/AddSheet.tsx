@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Entry } from '../data/types'
+import { evaluateTradeoff } from '../features/tradeoff'
 import { useAccounts, useCategories, useEntries, useJars } from '../hooks/useLiveData'
 import { AdjustmentForm } from './forms/AdjustmentForm'
 import { ExpenseForm } from './forms/ExpenseForm'
@@ -10,6 +11,7 @@ import { TransferForm } from './forms/TransferForm'
 import { formTitle, parseAddQueryParam, type ParsedAddParam } from './forms/form-helpers'
 import { ArrowDownLeftIcon, ArrowUpRightIcon, JarsIcon, RepeatIcon, SlidersIcon } from './Icons'
 import { Sheet } from './Sheet'
+import { TradeoffCard, type TradeoffAlert } from './TradeoffCard'
 
 const MENU_ITEMS = [
   {
@@ -108,6 +110,8 @@ export function AddSheet({ open, onClose }: AddSheetProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const urlForm = parseAddQueryParam(searchParams.get('add'))
   const [chosen, setChosen] = useState<ParsedAddParam | null>(null)
+  const [alert, setAlert] = useState<TradeoffAlert | null>(null)
+  const dismissAlert = useCallback(() => setAlert(null), [])
 
   const active = chosen ?? urlForm
   const isOpen = open || urlForm !== null
@@ -123,6 +127,15 @@ export function AddSheet({ open, onClose }: AddSheetProps) {
     setChosen(null)
     clearAddParam()
     onClose()
+  }
+
+  function handleSaved(entry: Entry) {
+    handleClose()
+    if (entry.type !== 'expense') return
+    // Runs after the sheet closes so saving is never held up by the alert check.
+    void evaluateTradeoff(entry, entry.note.trim() || undefined).then((message) => {
+      if (message) setAlert({ entryId: entry.id, message })
+    })
   }
 
   function handleBack() {
@@ -146,40 +159,43 @@ export function AddSheet({ open, onClose }: AddSheetProps) {
   ) : undefined
 
   return (
-    <Sheet
-      open={isOpen}
-      onClose={handleClose}
-      title={active ? formTitle(active.form) : 'New entry'}
-      headerLeft={open ? backButton : undefined}
-    >
-      {active ? (
-        <EntryForm form={active} onSaved={handleClose} />
-      ) : (
-        <ul className="space-y-2">
-          {MENU_ITEMS.map((item) => {
-            const Icon = item.icon
-            return (
-              <li key={item.form}>
-                <button
-                  type="button"
-                  onClick={() => setChosen({ form: item.form })}
-                  className="flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl bg-mist px-4 py-3 text-left transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-xs ring-1 ring-ink/8">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-base font-semibold tracking-tight text-ink">
-                      {item.label}
+    <>
+      <Sheet
+        open={isOpen}
+        onClose={handleClose}
+        title={active ? formTitle(active.form) : 'New entry'}
+        headerLeft={open ? backButton : undefined}
+      >
+        {active ? (
+          <EntryForm form={active} onSaved={handleSaved} />
+        ) : (
+          <ul className="space-y-2">
+            {MENU_ITEMS.map((item) => {
+              const Icon = item.icon
+              return (
+                <li key={item.form}>
+                  <button
+                    type="button"
+                    onClick={() => setChosen({ form: item.form })}
+                    className="flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl bg-mist px-4 py-3 text-left transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-xs ring-1 ring-ink/8">
+                      <Icon className="h-5 w-5" />
                     </span>
-                    <span className="block text-xs text-ink/55">{item.description}</span>
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </Sheet>
+                    <span className="min-w-0">
+                      <span className="block text-base font-semibold tracking-tight text-ink">
+                        {item.label}
+                      </span>
+                      <span className="block text-xs text-ink/55">{item.description}</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Sheet>
+      <TradeoffCard alert={alert} onDismiss={dismissAlert} />
+    </>
   )
 }

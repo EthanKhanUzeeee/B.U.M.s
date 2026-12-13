@@ -1,7 +1,10 @@
-import { useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatPeso } from '../data/money'
-import type { Category, Preset } from '../data/types'
+import { db } from '../data/db'
+import type { Category, Entry, Preset } from '../data/types'
+import { evaluateTradeoff } from '../features/tradeoff'
 import { PlusIcon } from './Icons'
+import { TradeoffCard, type TradeoffAlert } from './TradeoffCard'
 
 export interface PresetGridProps {
   presets: readonly Preset[]
@@ -12,10 +15,66 @@ export interface PresetGridProps {
 }
 
 const LONG_PRESS_MS = 500
+const POLL_MS = 100
+// Give up waiting for the tapped preset's entry after about 5 s.
+const POLL_TRIES = 50
+
+/** Wait for the expense the parent logs for a preset tap, or give up after ~5 s. */
+async function waitForPresetEntry(
+  presetId: string,
+  tappedAt: number,
+  handledIds: ReadonlySet<string>,
+): Promise<Entry | undefined> {
+  for (let attempt = 0; attempt < POLL_TRIES; attempt += 1) {
+    const found = await db.entries
+      .filter(
+        (entry) =>
+          entry.type === 'expense' &&
+          entry.presetId === presetId &&
+          entry.supersedes === null &&
+          !entry.voided &&
+          !handledIds.has(entry.id) &&
+          Date.parse(entry.updatedAt) >= tappedAt,
+      )
+      .first()
+    if (found) return found
+    await new Promise((resolve) => window.setTimeout(resolve, POLL_MS))
+  }
+  return undefined
+}
 
 /** Active presets sorted by most used, as one-tap tiles, plus a "+ Custom" tile. */
 export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: PresetGridProps) {
   const kindById = new Map(categories.map((category) => [category.id, category.kind]))
+  const [alert, setAlert] = useState<TradeoffAlert | null>(null)
+  const dismissAlert = useCallback(() => setAlert(null), [])
+  const handledIdsRef = useRef(new Set<string>())
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  // The parent logs the entry; check it for a trade-off alert in the background so logging is
+  // never blocked or delayed. Polling Dexie (not a live query) keeps the grid from re-rendering.
+  async function checkTap(preset: Preset, tappedAt: number) {
+    const logged = await waitForPresetEntry(preset.id, tappedAt, handledIdsRef.current)
+    if (!logged || !mountedRef.current) return
+    handledIdsRef.current.add(logged.id)
+    const message = await evaluateTradeoff(logged, preset.name.toLowerCase())
+    if (message && mountedRef.current) setAlert({ entryId: logged.id, message })
+  }
+
+  function handleTap(preset: Preset) {
+    // updatedAt has whole-second precision, so compare from the start of this second.
+    const tappedAt = Math.floor(Date.now() / 1000) * 1000
+    onTap(preset)
+    void checkTap(preset, tappedAt)
+  }
+
   const sorted = presets
     .filter((preset) => !preset.archived)
     .sort((a, b) => b.useCount - a.useCount || a.name.localeCompare(b.name))
@@ -29,7 +88,7 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
             <PresetTile
               preset={preset}
               isWant={kindById.get(preset.categoryId) === 'want'}
-              onTap={onTap}
+              onTap={handleTap}
               onEdit={onEdit}
             />
           </li>
@@ -45,6 +104,7 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
           </button>
         </li>
       </ul>
+      <TradeoffCard alert={alert} onDismiss={dismissAlert} />
     </section>
   )
 }
