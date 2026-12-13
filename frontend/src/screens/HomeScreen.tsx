@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { PinnedJars } from '../components/PinnedJars'
@@ -11,7 +11,28 @@ import { freeToSpend, spendingBetween, totalBalance } from '../data/ledger'
 import { formatPeso, toCentavos } from '../data/money'
 import { addEntry, editEntry, toLocalIso, upsert, voidEntry } from '../data/repo'
 import type { Account, Category, Preset } from '../data/types'
-import { useAccounts, useCategories, useEntries, useJars, usePresets } from '../hooks/useLiveData'
+import { isCheckinDue } from '../features/checkin'
+import {
+  useAccounts,
+  useCategories,
+  useEntries,
+  useJars,
+  usePresets,
+  useSettingsStatus,
+} from '../hooks/useLiveData'
+
+/** How often Home re-checks whether the evening check-in is due. */
+const CLOCK_TICK_MS = 60_000
+
+/** Current time, refreshed every minute so time-based cards appear without a reload. */
+function useMinuteClock(): Date {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), CLOCK_TICK_MS)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
+}
 
 /** Consecutive amount edits on one preset before offering to change its default. */
 const EDITS_BEFORE_DEFAULT_OFFER = 3
@@ -58,6 +79,8 @@ export function HomeScreen() {
   const entries = useEntries()
   const jars = useJars()
   const presets = usePresets()
+  const { settings } = useSettingsStatus()
+  const now = useMinuteClock()
 
   const [lastLog, setLastLog] = useState<LastLog | null>(null)
   const [undoOpen, setUndoOpen] = useState(false)
@@ -141,7 +164,7 @@ export function HomeScreen() {
 
   return (
     <section className="space-y-8">
-      <ScreenHeader title="Home" />
+      <ScreenHeader title="Home" rightSlot={<SettingsGearLink />} />
 
       <div className="space-y-2">
         <p className="text-[15px] font-medium text-ink/50">Free to spend</p>
@@ -156,7 +179,22 @@ export function HomeScreen() {
 
       <PinnedJars jars={jars} entries={entries} />
 
-      <div data-slot="checkin-card" />
+      <div data-slot="checkin-card">
+        {isCheckinDue(now, settings) ? (
+          <div className="flex items-center justify-between gap-4 rounded-[24px] bg-plum p-5 text-white">
+            <div>
+              <p className="text-base font-semibold tracking-tight">Evening check-in · 60 seconds</p>
+              <p className="text-sm font-medium text-white/70">Catch what you missed and close the day.</p>
+            </div>
+            <Link
+              to="/checkin"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-plum transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Start
+            </Link>
+          </div>
+        ) : null}
+      </div>
 
       {editingLog && lastLog ? (
         <LogEditor
@@ -240,6 +278,30 @@ export function HomeScreen() {
         ) : null}
       </Sheet>
     </section>
+  )
+}
+
+function SettingsGearLink() {
+  return (
+    <Link
+      to="/settings"
+      aria-label="Open settings"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-5 w-5"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+      </svg>
+    </Link>
   )
 }
 
