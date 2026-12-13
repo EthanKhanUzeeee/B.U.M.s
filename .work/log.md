@@ -12,3 +12,25 @@
 2026-12-13 23:17 | T003 | hub | retry-1 | accounts.test.tsx:55 ambiguous /1,200/ query; lint warnings
 2026-12-13 23:20 | T003 | antigravity-frontend | ready | retry-1 wrote frontend changes; hub to run test_cmd and browser check. Result: .work/results/T003-retry1.md
 2026-12-13 23:20 | T003 | hub | pass | pnpm check clean 28/28, browser ok, reviewer PASS
+2026-12-13 T005 fail: agy quota reached (429 RESOURCE_EXHAUSTED); result in .work/results/T005.md; partial edits present in frontend/ (see git status) - FALLBACK: claude
+- 2026-12-13 T006 fail: antigravity quota (429 RESOURCE_EXHAUSTED, resets in 162h); FALLBACK: claude. Result: .work/results/T006.md
+2026-12-13 T004 | antigravity-frontend | fail | 429 RESOURCE_EXHAUSTED, resets in 162h; FALLBACK: claude. Result: .work/results/T004.md
+2026-12-13 23:30 | T006 | claude | ready | Jars screen; jars tests 4/4, full tests 32/32; typecheck/build blocked only by T005 AddSheet.tsx TS2353
+2026-12-13 23:30 | T006 | claude | assumption | Weeks left = days to deadline / 7; <=7 days or past deadline suggests full remaining
+2026-12-13 23:30 | T006 | claude | assumption | Weekly suggestion shows ₱0/week once a jar with a deadline is reached
+2026-12-13 23:30 | T006 | claude | assumption | Archiving a jar clears its pin so the 3-pin limit counts active jars only
+2026-12-13 23:55 | T004 | claude | ready | Home, PresetGrid, PinnedJars, setup gating; T004 tests 11/11, lint/typecheck/build pass; 5 failing tests are T005 files. Result: .work/results/T004.md
+2026-12-13 23:55 | T004 | claude | assumption | Undo decrements preset useCount
+2026-12-13 23:55 | T004 | claude | assumption | recentEdits +1 on edit to a different amount, reset on default-amount log or edit back to default; offer shows latest amount
+2026-12-13 23:55 | T004 | claude | assumption | "Not now" on default offer resets recentEdits to 0
+2026-12-13 23:55 | T004 | claude | assumption | Pinned jar progress clamps to 0-100%
+2026-12-13 23:55 | T004 | claude | assumption | Header is ScreenHeader "Home" with separate "Free to spend" label above BigAmount
+2026-12-13 23:29 | T005 | claude | assumption | adjustment real balance cannot be negative; zero delta not savable
+2026-12-13 23:29 | T005 | claude | assumption | transfer form keeps optional note field
+2026-12-13 23:29 | T005 | claude | assumption | editing transfer/income keeps original occurredAt
+2026-12-13 23:29 | T005 | claude | assumption | account filter matches transfer source and destination
+2026-12-13 23:29 | T005 | claude | assumption | no UndoBar after + sheet save
+2026-12-13 23:29 | T005 | claude | ready | pnpm check exit 0, 48/48 tests; browser layout not verified (stale dev-server cache of App.tsx)
+2026-12-13 23:31 | T004 | hub | pass | claude fallback build, pnpm check 48/48, browser ok, reviewer PASS
+2026-12-13 23:31 | T005 | hub | pass | claude fallback build, pnpm check 48/48, browser ok, reviewer PASS
+2026-12-13 23:31 | T006 | hub | pass | claude fallback build, pnpm check 48/48, browser ok, reviewer PASS
