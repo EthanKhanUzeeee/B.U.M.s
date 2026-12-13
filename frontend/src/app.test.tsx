@@ -1,9 +1,20 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 import { BigAmount } from './components/BigAmount'
 import { UndoBar } from './components/UndoBar'
+import { db } from './data/db'
+import { upsert } from './data/repo'
+import { createDefaultSettings } from './data/seed'
+
+async function seedSetupDone() {
+  await upsert('settings', { ...createDefaultSettings(), setupDone: true })
+}
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((table) => table.clear()))
+})
 
 afterEach(() => {
   cleanup()
@@ -11,14 +22,18 @@ afterEach(() => {
 })
 
 describe('App shell', () => {
-  test('renders the 4 primary navigation links inside MemoryRouter', () => {
+  beforeEach(async () => {
+    await seedSetupDone()
+  })
+
+  test('renders the 4 primary navigation links inside MemoryRouter', async () => {
     render(
       <MemoryRouter>
         <App />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'Activity' })).toHaveAttribute('href', '/activity')
@@ -26,12 +41,13 @@ describe('App shell', () => {
     expect(screen.getByRole('link', { name: 'Insights' })).toHaveAttribute('href', '/insights')
   })
 
-  test('clicking + opens the quick-add sheet with Expense and closes on Escape or backdrop', () => {
+  test('clicking + opens the quick-add sheet with Expense and closes on Escape or backdrop', async () => {
     render(
       <MemoryRouter>
         <App />
       </MemoryRouter>,
     )
+    await screen.findByRole('heading', { name: 'Home' })
 
     fireEvent.click(screen.getByRole('button', { name: 'Add entry' }))
 
@@ -52,7 +68,7 @@ describe('App shell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  test('hides bottom navigation on /setup and /checkin', () => {
+  test('hides bottom navigation on /setup and /checkin', async () => {
     render(
       <MemoryRouter initialEntries={['/setup']}>
         <App />
@@ -68,8 +84,21 @@ describe('App shell', () => {
         <App />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('heading', { name: 'Check-in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Check-in' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+})
+
+describe('Setup gating', () => {
+  test('with no settings the app shows the Setup screen', async () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Setup' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Home' })).not.toBeInTheDocument()
   })
 })
 
