@@ -52,3 +52,8 @@
 2026-12-13 23:50 | T007 | claude | assumption | category cards are expenses only; missing category counts as need ("Uncategorized")
 2026-12-13 23:43 | T007 | hub | pass | claude build, pnpm check 81/81, browser 375+1440 ok, reviewer PASS
 2026-12-13 23:43 | T008 | hub | pass | claude build, pnpm check 81/81, browser 375+1440 ok, reviewer PASS
+2026-12-13 23:45 | T009 | claude | ready | void/edit resolve supersede head; backup enum+integer money validation; pnpm check 88/88, build ok
+2026-12-13 23:45 | T009 | claude | assumption | forked supersede chain: newest updatedAt (then highest id) is the head
+2026-12-13 23:45 | T009 | claude | assumption | money >= 0: entries.amount/fee, presets.amount, jars.target, alertThreshold; openingBalance and delta any integer
+2026-12-13 23:45 | T009 | claude | assumption | backup entries rows must include fee, delta and verdict
+2026-12-13 23:46 | T009 | hub | pass | pnpm check 88/88, reviewer PASS
