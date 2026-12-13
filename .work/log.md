@@ -34,3 +34,21 @@
 2026-12-13 23:31 | T004 | hub | pass | claude fallback build, pnpm check 48/48, browser ok, reviewer PASS
 2026-12-13 23:31 | T005 | hub | pass | claude fallback build, pnpm check 48/48, browser ok, reviewer PASS
 2026-12-13 23:31 | T006 | hub | pass | claude fallback build, pnpm check 48/48, browser ok, reviewer PASS
+2026-12-13 23:39 | T008 | claude | ready | check-in, ICS reminder, Settings, backup; pnpm check exit 0 (81 tests)
+2026-12-13 23:39 | T008 | claude | assumption | Home keeps data-slot checkin-card wrapper and renders card inside
+2026-12-13 23:39 | T008 | claude | assumption | dayRecap percent = wants / first pinned jar target, <1% shown as <1%
+2026-12-13 23:39 | T008 | claude | assumption | nextStreak keeps streak on a second same-day finish
+2026-12-13 23:39 | T008 | claude | assumption | blank balance = account skipped; frozen check list in step 2
+2026-12-13 23:39 | T008 | claude | assumption | check-in PresetGrid onEdit/onCustom open ?add=expense
+2026-12-13 23:39 | T008 | claude | assumption | ICS floating local time, DURATION PT10M, VALARM, URL origin/checkin
+2026-12-13 23:39 | T008 | claude | assumption | backup format app/version/exportedAt/tables; restore in one transaction
+2026-12-13 23:39 | T008 | claude | assumption | src/features/ README missing (not in files_allowed)
+2026-12-13 23:50 | T007 | claude | ready | Trade-off alerts + Insights; pnpm check exit 0, 81/81 tests; browser /insights ok at 375/1440. Result: .work/results/T007.md
+2026-12-13 23:50 | T007 | claude | assumption | shouldAlert todaysEntries = today's live want expenses; crossing = below -> at-or-above alertThreshold
+2026-12-13 23:50 | T007 | claude | assumption | alert cap uses local calendar day and counts when the card is shown
+2026-12-13 23:50 | T007 | claude | assumption | card label = preset name, else expense note, else category name (lowercased)
+2026-12-13 23:50 | T007 | claude | assumption | percent rounded, "<1%" when 0; pace window = today + previous 27 days; lunches rounded to 1 decimal
+2026-12-13 23:50 | T007 | claude | assumption | Insights default day = today (current week) or Monday; next-week button disabled on current week
+2026-12-13 23:50 | T007 | claude | assumption | category cards are expenses only; missing category counts as need ("Uncategorized")
+2026-12-13 23:43 | T007 | hub | pass | claude build, pnpm check 81/81, browser 375+1440 ok, reviewer PASS
+2026-12-13 23:43 | T008 | hub | pass | claude build, pnpm check 81/81, browser 375+1440 ok, reviewer PASS
