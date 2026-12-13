@@ -21,28 +21,97 @@ export interface BackupFile {
 
 export type ParseBackupResult = { ok: true; backup: BackupFile } | { ok: false; error: string }
 
-type FieldType = 'string' | 'number' | 'boolean' | 'string|null' | 'number|null'
+// A field rule: a plain type, a money rule (integer centavos), or a fixed list of allowed values.
+type FieldRule =
+  | 'string'
+  | 'number'
+  | 'boolean'
+  | 'string|null'
+  | 'number|null'
+  | 'money'
+  | 'money>=0'
+  | 'money|null'
+  | { oneOf: readonly (string | null)[] }
 
-// Minimal per-table checks: enough to refuse a wrong or truncated file before wiping data.
-const REQUIRED_FIELDS: Record<keyof BackupTables, Record<string, FieldType>> = {
-  accounts: { id: 'string', name: 'string', kind: 'string', openingBalance: 'number', archived: 'boolean' },
-  categories: { id: 'string', name: 'string', kind: 'string', archived: 'boolean' },
-  presets: { id: 'string', name: 'string', categoryId: 'string', amount: 'number', accountId: 'string', archived: 'boolean' },
-  jars: { id: 'string', name: 'string', target: 'number', archived: 'boolean' },
-  entries: { id: 'string', type: 'string', amount: 'number', occurredAt: 'string', voided: 'boolean', supersedes: 'string|null' },
-  settings: { id: 'string', checkinTime: 'string', alertThreshold: 'number', alertsPerDay: 'number', setupDone: 'boolean' },
+const ACCOUNT_KINDS = ['cash', 'bank', 'ewallet'] as const
+const CATEGORY_KINDS = ['need', 'want'] as const
+const ENTRY_TYPES = ['expense', 'income', 'transfer', 'jar_add', 'jar_withdraw', 'adjustment'] as const
+const VERDICTS = ['worth', 'regret', null] as const
+
+// Per-table checks: enough to refuse a wrong, truncated or hand-edited file before wiping data.
+const REQUIRED_FIELDS: Record<keyof BackupTables, Record<string, FieldRule>> = {
+  accounts: {
+    id: 'string',
+    name: 'string',
+    kind: { oneOf: ACCOUNT_KINDS },
+    openingBalance: 'money',
+    archived: 'boolean',
+  },
+  categories: { id: 'string', name: 'string', kind: { oneOf: CATEGORY_KINDS }, archived: 'boolean' },
+  presets: {
+    id: 'string',
+    name: 'string',
+    categoryId: 'string',
+    amount: 'money>=0',
+    accountId: 'string',
+    archived: 'boolean',
+  },
+  jars: { id: 'string', name: 'string', target: 'money>=0', archived: 'boolean' },
+  entries: {
+    id: 'string',
+    type: { oneOf: ENTRY_TYPES },
+    amount: 'money>=0',
+    delta: 'money|null',
+    fee: 'money>=0',
+    verdict: { oneOf: VERDICTS },
+    occurredAt: 'string',
+    voided: 'boolean',
+    supersedes: 'string|null',
+  },
+  settings: {
+    id: { oneOf: ['settings'] },
+    checkinTime: 'string',
+    alertThreshold: 'money>=0',
+    alertsPerDay: 'number',
+    setupDone: 'boolean',
+  },
 }
 
 const TABLE_NAMES = Object.keys(REQUIRED_FIELDS) as (keyof BackupTables)[]
 
-function matchesType(value: unknown, type: FieldType): boolean {
-  switch (type) {
+function matchesRule(value: unknown, rule: FieldRule): boolean {
+  if (typeof rule === 'object') {
+    return rule.oneOf.includes(value as string | null)
+  }
+  switch (rule) {
     case 'string|null':
       return value === null || typeof value === 'string'
     case 'number|null':
       return value === null || typeof value === 'number'
+    case 'money':
+      return Number.isInteger(value)
+    case 'money>=0':
+      return Number.isInteger(value) && (value as number) >= 0
+    case 'money|null':
+      return value === null || Number.isInteger(value)
     default:
-      return typeof value === type
+      return typeof value === rule
+  }
+}
+
+function describeRule(rule: FieldRule): string {
+  if (typeof rule === 'object') {
+    return `one of ${rule.oneOf.map((v) => (v === null ? 'null' : `"${v}"`)).join(', ')}`
+  }
+  switch (rule) {
+    case 'money':
+      return 'a whole number of centavos'
+    case 'money>=0':
+      return 'a whole number of centavos, 0 or more'
+    case 'money|null':
+      return 'a whole number of centavos or null'
+    default:
+      return rule.replace('|', ' or ')
   }
 }
 
@@ -99,9 +168,12 @@ export function parseBackup(text: string): ParseBackupResult {
       if (!isRecord(row)) {
         return { ok: false, error: `Row ${index + 1} in ${name} is not an object.` }
       }
-      for (const [field, type] of Object.entries(REQUIRED_FIELDS[name])) {
-        if (!matchesType(row[field], type)) {
-          return { ok: false, error: `Row ${index + 1} in ${name} has a bad "${field}".` }
+      for (const [field, rule] of Object.entries(REQUIRED_FIELDS[name])) {
+        if (!matchesRule(row[field], rule)) {
+          return {
+            ok: false,
+            error: `Row ${index + 1} in ${name} has a bad "${field}": it must be ${describeRule(rule)}.`,
+          }
         }
       }
     }

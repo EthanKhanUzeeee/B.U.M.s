@@ -58,48 +58,71 @@ export async function addEntry(partial: NewEntryInput): Promise<Entry> {
 }
 
 /**
- * Append a voiding entry that supersedes an existing entry without mutating the old record.
+ * Follow the supersede chain from an id to its latest entry, so callers holding an old id
+ * (e.g. an Undo bar captured before a verdict edit) still act on the live version.
  */
-export async function voidEntry(id: string): Promise<Entry> {
-  const existing = await db.entries.get(id)
-  if (!existing) {
+async function resolveHead(id: string): Promise<Entry> {
+  const start = await db.entries.get(id)
+  if (!start) {
     throw new Error(`Entry not found: ${id}`)
   }
-
-  const voidedEntry: Entry = {
-    ...existing,
-    id: crypto.randomUUID(),
-    supersedes: existing.id,
-    voided: true,
-    updatedAt: toLocalIso(),
-    synced: 0,
+  let current: Entry = start
+  const seen = new Set<string>([current.id])
+  for (;;) {
+    const successors: Entry[] = await db.entries.where('supersedes').equals(current.id).toArray()
+    // A fork should not happen locally; if sync ever creates one, the newest write wins.
+    const next: Entry | undefined = successors.reduce<Entry | undefined>(
+      (best, e) =>
+        !best || e.updatedAt > best.updatedAt || (e.updatedAt === best.updatedAt && e.id > best.id)
+          ? e
+          : best,
+      undefined,
+    )
+    if (!next || seen.has(next.id)) {
+      return current
+    }
+    seen.add(next.id)
+    current = next
   }
-
-  await db.entries.add(voidedEntry)
-  return voidedEntry
 }
 
 /**
- * Append a replacement entry that supersedes an existing entry without mutating the old record.
+ * Append a voiding entry that supersedes the latest version of an entry without mutating old records.
+ */
+export async function voidEntry(id: string): Promise<Entry> {
+  return db.transaction('rw', db.entries, async () => {
+    const existing = await resolveHead(id)
+    const voidedEntry: Entry = {
+      ...existing,
+      id: crypto.randomUUID(),
+      supersedes: existing.id,
+      voided: true,
+      updatedAt: toLocalIso(),
+      synced: 0,
+    }
+    await db.entries.add(voidedEntry)
+    return voidedEntry
+  })
+}
+
+/**
+ * Append a replacement entry that supersedes the latest version of an entry without mutating old records.
  */
 export async function editEntry(id: string, changes: EntryChanges): Promise<Entry> {
-  const existing = await db.entries.get(id)
-  if (!existing) {
-    throw new Error(`Entry not found: ${id}`)
-  }
-
-  const replacement: Entry = {
-    ...existing,
-    ...changes,
-    id: crypto.randomUUID(),
-    supersedes: existing.id,
-    voided: changes.voided ?? existing.voided,
-    updatedAt: toLocalIso(),
-    synced: 0,
-  }
-
-  await db.entries.add(replacement)
-  return replacement
+  return db.transaction('rw', db.entries, async () => {
+    const existing = await resolveHead(id)
+    const replacement: Entry = {
+      ...existing,
+      ...changes,
+      id: crypto.randomUUID(),
+      supersedes: existing.id,
+      voided: changes.voided ?? existing.voided,
+      updatedAt: toLocalIso(),
+      synced: 0,
+    }
+    await db.entries.add(replacement)
+    return replacement
+  })
 }
 
 export interface UpsertTableMap {

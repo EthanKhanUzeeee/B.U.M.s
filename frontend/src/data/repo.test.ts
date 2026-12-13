@@ -80,6 +80,40 @@ describe('repo and IndexedDB persistence', () => {
     await expect(voidEntry('missing-id')).rejects.toThrow()
   })
 
+  test('void with an original id acts on the latest version after an edit', async () => {
+    const original = await addEntry({ type: 'expense', amount: 15000, accountId: 'acc-cash' })
+    const edited = await editEntry(original.id, { verdict: 'regret' })
+
+    const voided = await voidEntry(original.id)
+
+    expect(voided.supersedes).toBe(edited.id)
+    expect(voided.verdict).toBe('regret')
+    expect(liveEntries(await db.entries.toArray())).toHaveLength(0)
+  })
+
+  test('edit with an original id applies on top of earlier edits', async () => {
+    const original = await addEntry({ type: 'expense', amount: 7500, accountId: 'acc-cash' })
+    const first = await editEntry(original.id, { verdict: 'worth' })
+
+    const second = await editEntry(original.id, { amount: 9000 })
+
+    expect(second.supersedes).toBe(first.id)
+    const live = liveEntries(await db.entries.toArray())
+    expect(live).toHaveLength(1)
+    expect(live[0]).toMatchObject({ id: second.id, amount: 9000, verdict: 'worth' })
+  })
+
+  test('void on a head id still works and any id in the chain gives the same result', async () => {
+    const original = await addEntry({ type: 'income', amount: 50000, accountId: 'acc-bank' })
+    const head = await editEntry(original.id, { note: 'Allowance' })
+
+    const voided = await voidEntry(head.id)
+
+    expect(voided.supersedes).toBe(head.id)
+    expect(liveEntries(await db.entries.toArray())).toHaveLength(0)
+    await expect(editEntry('missing-id', { amount: 1 })).rejects.toThrow()
+  })
+
   test('upsert writes to non-ledger tables with updatedAt and synced = 0', async () => {
     const account = await upsert('accounts', {
       id: 'acc-1',
