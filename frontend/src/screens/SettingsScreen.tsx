@@ -20,6 +20,9 @@ import {
   usePresets,
   useSettingsStatus,
 } from '../hooks/useLiveData'
+import { isSyncConfigured } from '../sync/config'
+import { signIn, signOut, syncNow } from '../sync/sync-engine'
+import { pendingLabel, usePendingCount, useSyncStatus } from '../sync/use-sync'
 
 const inputClass =
   'min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
@@ -99,15 +102,92 @@ export function SettingsScreen() {
 
       <BackupSection />
 
+      <GoogleSyncSection />
+    </section>
+  )
+}
+
+function formatSyncedAt(iso: string | null): string {
+  if (!iso) return 'Never'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return 'Never'
+  return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+function GoogleSyncSection() {
+  const status = useSyncStatus()
+  const pending = usePendingCount()
+
+  if (!isSyncConfigured()) {
+    return (
       <SettingsSection title="Google sync">
-        <div className="rounded-[24px] bg-mist p-4">
-          <p className="text-sm font-semibold text-ink">Google sync — coming next</p>
+        <div className="space-y-1 rounded-[24px] bg-mist p-4">
+          <p className="text-sm font-semibold text-ink">Add VITE_GOOGLE_CLIENT_ID to .env</p>
           <p className="text-sm font-medium text-ink/60">
-            Your data stays on this phone until sync arrives. Export a backup to be safe.
+            Sync is off, so your data stays on this device. Export a backup to be safe.
           </p>
         </div>
       </SettingsSection>
-    </section>
+    )
+  }
+
+  if (!status.email) {
+    return (
+      <SettingsSection title="Google sync">
+        <div className="space-y-3 rounded-[24px] bg-mist p-4">
+          <p className="text-sm font-medium text-ink/60">
+            Keep your phone and laptop in step through a “BUMs Data” sheet in your Google Drive.
+          </p>
+          <button type="button" className={primaryButtonClass} onClick={() => void signIn()}>
+            Sign in with Google
+          </button>
+          {status.message ? <p className="text-xs font-medium text-ink">{status.message}</p> : null}
+        </div>
+      </SettingsSection>
+    )
+  }
+
+  const syncing = status.phase === 'syncing'
+  return (
+    <SettingsSection title="Google sync">
+      <div className="space-y-3 rounded-[24px] bg-mist p-4">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-ink">Signed in as {status.email}</p>
+          <p className="text-xs font-medium text-ink/60">
+            Last synced: {formatSyncedAt(status.lastSyncedAt)}
+          </p>
+          <p className="text-xs font-medium text-ink/60">
+            {pending > 0 ? pendingLabel(pending) : 'Everything is synced'}
+          </p>
+        </div>
+        {status.phase === 'offline' || !status.online ? (
+          <p className="text-xs font-medium text-ink">Offline. Changes will sync when you reconnect.</p>
+        ) : status.message ? (
+          <p role="status" className="text-xs font-medium text-ink">
+            {status.message}
+          </p>
+        ) : null}
+        {status.skipped > 0 ? (
+          <p className="text-xs font-medium text-ink/60">
+            {status.skipped} row{status.skipped === 1 ? '' : 's'} in the sheet could not be read and
+            were skipped.
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={primaryButtonClass}
+            disabled={syncing}
+            onClick={() => void syncNow()}
+          >
+            {syncing ? 'Syncing…' : 'Sync now'}
+          </button>
+          <button type="button" className={secondaryButtonClass} onClick={() => void signOut()}>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </SettingsSection>
   )
 }
 

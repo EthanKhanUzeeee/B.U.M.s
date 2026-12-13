@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { AddSheet } from './AddSheet'
+import { SyncStatusDot } from '../sync/SyncStatusDot'
 import { ActivityIcon, HomeIcon, InsightsIcon, JarsIcon, PlusIcon } from './Icons'
 
 export interface AppLayoutProps {
@@ -24,6 +25,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className="min-h-dvh w-full bg-mist">
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-white sm:shadow-xs">
+        {!hideNav ? (
+          // Sits in the top padding strip, above any header buttons.
+          <div className="absolute top-0 right-3 z-20">
+            <SyncStatusDot />
+          </div>
+        ) : null}
         <main
           className={
             hideNav

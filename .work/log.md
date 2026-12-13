@@ -57,3 +57,13 @@
 2026-12-13 23:45 | T009 | claude | assumption | money >= 0: entries.amount/fee, presets.amount, jars.target, alertThreshold; openingBalance and delta any integer
 2026-12-13 23:45 | T009 | claude | assumption | backup entries rows must include fee, delta and verdict
 2026-12-13 23:46 | T009 | hub | pass | pnpm check 88/88, reviewer PASS
+2026-12-14 07:20 | T010 | claude | ready | Sheets sync + GIS; pnpm check exit 0, 115/115 tests; SCOPE: 1 line removed in src/screens/settings.test.tsx (old placeholder assertion). Result: .work/results/T010.md
+2026-12-14 07:20 | T010 | claude | assumption | settings tab columns: id first, then contract order
+2026-12-14 07:20 | T010 | claude | assumption | pull before push; newer remote updatedAt overwrites a local unsynced edit
+2026-12-14 07:20 | T010 | claude | assumption | newly linked sheet marks all local rows unsynced; push updates by id, no duplicates
+2026-12-14 07:20 | T010 | claude | assumption | sign in/out clear bums.sheetId; 404/403 on saved sheet relinks once
+2026-12-14 07:20 | T010 | claude | assumption | email from Drive about.get; fallback "your Google account"
+2026-12-14 07:20 | T010 | claude | assumption | money/counts non-negative ints except openingBalance and delta; blank rows ignored
+2026-12-14 07:20 | T010 | claude | assumption | booleans written as JSON true/false via RAW; TRUE/FALSE text accepted on read
+2026-12-14 07:20 | T010 | claude | assumption | dot: Offline beats pending; shows N waiting even when signed out
+2026-12-14 07:15 | T010 | hub | pass | pnpm check 115/115, browser ok, reviewer PASS; live sign-in untested

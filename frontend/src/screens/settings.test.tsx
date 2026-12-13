@@ -68,7 +68,6 @@ describe('SettingsScreen', () => {
     for (const name of ['Check-in time', 'Trade-off alerts', 'Categories', 'Presets', 'Backup', 'Google sync']) {
       expect(await screen.findByRole('region', { name })).toBeInTheDocument()
     }
-    expect(screen.getByText('Google sync — coming next')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add reminder to my calendar' })).toBeInTheDocument()
   })
 

@@ -21,8 +21,10 @@ Frontend-only PWA. Run everything from `projects/bums/frontend/`.
 - `src/test/setup.ts` — jest-dom + fake-indexeddb
 - `src/app.test.tsx` — smoke test
 
-## Planned (from tickets)
-- `src/data/` — Dexie db, types, ledger math, repos
-- `src/components/` — shared UI (cards, amount, pill bar, sheet, undo bar)
-- `src/screens/` — Home, Activity, Jars, Insights, Accounts, CheckIn, Settings, Setup
-- `src/sync/` — Google sign-in + Sheets sync
+## frontend/src folders
+- `data/` — Dexie db, types, money, ledger math (balances, freeToSpend), repo (append-only add/void/edit, chain-aware), seed
+- `hooks/useLiveData.ts` — liveQuery hooks for every table
+- `components/` — AppLayout (nav, + sheet, sync dot), Sheet, AddSheet + forms/, PresetGrid, PinnedJars, TradeoffCard, JarEditor, BigAmount, StackCard, CardStack, PillBar, UndoBar
+- `screens/` — *Screen.tsx: Home, Activity, Jars, Insights, Accounts, AccountDetail, CheckIn, Settings, Setup (exports RequireSetup)
+- `features/` — tradeoff (alerts), checkin (due/streak/recap), ics (calendar reminder), backup (export/import + validation)
+- `sync/` — Google sign-in (GIS, drive.file, token in memory), google-fetch wrapper, sheets API, row (de)serialize, sync engine, status dot
