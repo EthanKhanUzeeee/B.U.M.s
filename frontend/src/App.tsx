@@ -1,8 +1,29 @@
+import { Route, Routes } from 'react-router'
+import { AppLayout } from './components/AppLayout'
+import { AccountDetailScreen } from './screens/AccountDetailScreen'
+import { AccountsScreen } from './screens/AccountsScreen'
+import { ActivityScreen } from './screens/ActivityScreen'
+import { CheckInScreen } from './screens/CheckInScreen'
+import { HomeScreen } from './screens/HomeScreen'
+import { InsightsScreen } from './screens/InsightsScreen'
+import { JarsScreen } from './screens/JarsScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
+import { SetupScreen } from './screens/SetupScreen'
+
 export default function App() {
   return (
-    <main className="mx-auto max-w-md px-5 pt-10">
-      <p className="text-sm text-ink/50">Free to spend</p>
-      <h1 className="text-6xl font-bold tracking-tight">BUMs</h1>
-    </main>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<HomeScreen />} />
+        <Route path="/activity" element={<ActivityScreen />} />
+        <Route path="/jars" element={<JarsScreen />} />
+        <Route path="/insights" element={<InsightsScreen />} />
+        <Route path="/accounts" element={<AccountsScreen />} />
+        <Route path="/accounts/:id" element={<AccountDetailScreen />} />
+        <Route path="/checkin" element={<CheckInScreen />} />
+        <Route path="/settings" element={<SettingsScreen />} />
+        <Route path="/setup" element={<SetupScreen />} />
+      </Route>
+    </Routes>
   )
 }
