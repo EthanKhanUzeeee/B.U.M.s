@@ -1,56 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import {
-  ActivityIcon,
-  ArrowDownLeftIcon,
-  ArrowUpRightIcon,
-  HomeIcon,
-  InsightsIcon,
-  JarsIcon,
-  PlusIcon,
-  RepeatIcon,
-  SlidersIcon,
-} from './Icons'
-import { Sheet } from './Sheet'
+import { AddSheet } from './AddSheet'
+import { ActivityIcon, HomeIcon, InsightsIcon, JarsIcon, PlusIcon } from './Icons'
 
 export interface AppLayoutProps {
   children?: ReactNode
 }
 
 const HIDDEN_NAV_PATHS = new Set(['/setup', '/checkin'])
-
-const QUICK_ADD_ITEMS = [
-  {
-    id: 'expense',
-    label: 'Expense',
-    description: 'Log money spent from an account',
-    icon: ArrowUpRightIcon,
-  },
-  {
-    id: 'transfer',
-    label: 'Transfer',
-    description: 'Move funds between accounts',
-    icon: RepeatIcon,
-  },
-  {
-    id: 'income',
-    label: 'Income',
-    description: 'Record salary or incoming funds',
-    icon: ArrowDownLeftIcon,
-  },
-  {
-    id: 'jar-entry',
-    label: 'Jar entry',
-    description: 'Add to or spend from a goal jar',
-    icon: JarsIcon,
-  },
-  {
-    id: 'adjustment',
-    label: 'Adjustment',
-    description: 'Reconcile an account balance',
-    icon: SlidersIcon,
-  },
-] as const
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
@@ -118,32 +75,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         ) : null}
       </div>
 
-      <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="New entry">
-        <ul className="space-y-2">
-          {QUICK_ADD_ITEMS.map((item) => {
-            const Icon = item.icon
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => setSheetOpen(false)}
-                  className="flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl bg-mist px-4 py-3 text-left transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-xs ring-1 ring-ink/8">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-base font-semibold tracking-tight text-ink">
-                      {item.label}
-                    </span>
-                    <span className="block text-xs text-ink/55">{item.description}</span>
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </Sheet>
+      <AddSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </div>
   )
 }

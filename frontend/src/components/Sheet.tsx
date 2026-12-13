@@ -5,11 +5,12 @@ export interface SheetProps {
   open: boolean
   onClose: () => void
   title?: string
+  headerLeft?: ReactNode
   children: ReactNode
 }
 
 /** White bottom sheet with rounded top corners, ink/40 backdrop, and Escape/backdrop dismiss. */
-export function Sheet({ open, onClose, title = 'Actions', children }: SheetProps) {
+export function Sheet({ open, onClose, title = 'Actions', headerLeft, children }: SheetProps) {
   useEffect(() => {
     if (!open) return
 
@@ -39,11 +40,14 @@ export function Sheet({ open, onClose, title = 'Actions', children }: SheetProps
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[480px] rounded-t-[32px] bg-white px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[32px] bg-white px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink/15" aria-hidden="true" />
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold tracking-tight text-ink">{title}</h2>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {headerLeft}
+            <h2 className="truncate text-lg font-bold tracking-tight text-ink">{title}</h2>
+          </div>
           <button
             type="button"
             aria-label="Close"
