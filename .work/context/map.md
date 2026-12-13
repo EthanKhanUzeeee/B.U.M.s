@@ -16,7 +16,7 @@ Frontend-only PWA. Run everything from `projects/bums/frontend/`.
 - `vite.config.ts` — react, tailwind v4, vite-plugin-pwa, vitest (jsdom, setup file)
 - `.env.example` — VITE_GOOGLE_CLIENT_ID
 - `src/main.tsx` — entry
-- `src/App.tsx` — placeholder (to become router + layout)
+- `src/App.tsx` — routes, RequireSetup gate, AppLayout
 - `src/index.css` — Tailwind import, Inter Tight, palette tokens: white mist ink pink plum blush
 - `src/test/setup.ts` — jest-dom + fake-indexeddb
 - `src/app.test.tsx` — smoke test
