@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+.env
+.claude/settings.local.json
+.work/results/
+.work/ref/
