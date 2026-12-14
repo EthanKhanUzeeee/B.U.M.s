@@ -130,105 +130,113 @@ export function InsightsScreen() {
     'flex h-11 w-11 items-center justify-center rounded-full bg-mist text-xl text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-40'
 
   return (
-    <section className="space-y-6">
-      <ScreenHeader label="This week" title="Insights" />
-
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          aria-label="Previous week"
-          onClick={() => changeWeek(-1)}
-          className={navButtonClass}
-        >
-          ‹
-        </button>
-        <p className="text-[15px] font-medium text-ink/60" data-testid="week-range">
-          {shortDate(monday)} – {shortDate(sunday)}
-        </p>
-        <button
-          type="button"
-          aria-label="Next week"
-          onClick={() => changeWeek(1)}
-          disabled={isThisWeek}
-          className={navButtonClass}
-        >
-          ›
-        </button>
+    <section className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:space-y-0">
+      <div className="lg:col-span-2">
+        <ScreenHeader label="This week" title="Insights" />
       </div>
 
-      <div>
-        <p className="mb-1 text-[15px] font-medium text-ink/50">Spent this week</p>
-        <div data-testid="week-total">
-          <BigAmount centavos={summary.total} size="xl" />
-        </div>
-      </div>
-
-      <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
-        <div className="mb-4 flex items-baseline justify-between gap-3">
-          <p className="text-sm font-medium text-ink/55">{shortDate(selected)}</p>
-          <p className="text-lg font-semibold tabular-nums text-ink" data-testid="day-total">
-            {formatPeso(summary.perDay[selectedIndex] ?? 0)}
+      <div className="space-y-6 lg:col-start-1">
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-label="Previous week"
+            onClick={() => changeWeek(-1)}
+            className={navButtonClass}
+          >
+            ‹
+          </button>
+          <p className="text-[15px] font-medium text-ink/60" data-testid="week-range">
+            {shortDate(monday)} – {shortDate(sunday)}
           </p>
+          <button
+            type="button"
+            aria-label="Next week"
+            onClick={() => changeWeek(1)}
+            disabled={isThisWeek}
+            className={navButtonClass}
+          >
+            ›
+          </button>
         </div>
-        <div
-          className="flex h-40 items-end justify-between gap-1"
-          role="group"
-          aria-label="Spending by day"
-        >
-          {days.map((day, index) => {
-            const isSelected = index === selectedIndex
-            const height = Math.max((summary.perDay[index] / maxDay) * 100, 6)
-            return (
-              <button
-                key={day}
-                type="button"
-                aria-label={`${DAY_LETTERS[index]} ${formatPeso(summary.perDay[index])}`}
-                aria-pressed={isSelected}
-                onClick={() => setSelectedDay(day)}
-                className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              >
-                <span
-                  className={`w-full max-w-[40px] rounded-full ${isSelected ? 'bg-ink' : ''}`}
-                  style={{ height: `${height}%`, ...(isSelected ? {} : HATCH_STYLE) }}
-                />
-                <span className={`text-xs font-medium ${isSelected ? 'text-ink' : 'text-ink/50'}`}>
-                  {DAY_LETTERS[index]}
-                </span>
-              </button>
-            )
-          })}
+
+        <div>
+          <p className="mb-1 text-[15px] font-medium text-ink/50">Spent this week</p>
+          <div data-testid="week-total">
+            <BigAmount centavos={summary.total} size="xl" />
+          </div>
+        </div>
+
+        <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <p className="text-sm font-medium text-ink/55">{shortDate(selected)}</p>
+            <p className="text-lg font-semibold tabular-nums text-ink" data-testid="day-total">
+              {formatPeso(summary.perDay[selectedIndex] ?? 0)}
+            </p>
+          </div>
+          <div
+            className="flex h-40 items-end lg:h-64 justify-between gap-1"
+            role="group"
+            aria-label="Spending by day"
+          >
+            {days.map((day, index) => {
+              const isSelected = index === selectedIndex
+              const height = Math.max((summary.perDay[index] / maxDay) * 100, 6)
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-label={`${DAY_LETTERS[index]} ${formatPeso(summary.perDay[index])}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedDay(day)}
+                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  <span
+                    className={`w-full max-w-[40px] rounded-full ${isSelected ? 'bg-ink' : ''}`}
+                    style={{ height: `${height}%`, ...(isSelected ? {} : HATCH_STYLE) }}
+                  />
+                  <span
+                    className={`text-xs font-medium ${isSelected ? 'text-ink' : 'text-ink/50'}`}
+                  >
+                    {DAY_LETTERS[index]}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
-      <ul className="space-y-2 text-[15px] font-medium text-ink" aria-label="Week summary">
-        <li>
-          Wants {formatPeso(summary.wants)} · Needs {formatPeso(summary.needs)}
-        </li>
-        <li>Regretted {formatPeso(summary.regretted)}</li>
-        <li>Fees paid {formatPeso(summary.fees)}</li>
-        <li>
-          Check-in streak {streak} {streak === 1 ? 'day' : 'days'}
-        </li>
-      </ul>
+      <div className="space-y-6 lg:col-start-2">
+        <ul className="space-y-2 text-[15px] font-medium text-ink" aria-label="Week summary">
+          <li>
+            Wants {formatPeso(summary.wants)} · Needs {formatPeso(summary.needs)}
+          </li>
+          <li>Regretted {formatPeso(summary.regretted)}</li>
+          <li>Fees paid {formatPeso(summary.fees)}</li>
+          <li>
+            Check-in streak {streak} {streak === 1 ? 'day' : 'days'}
+          </li>
+        </ul>
 
-      <div className="space-y-3">
-        <h2 className="text-[15px] font-medium text-ink/50">By category</h2>
-        {summary.byCategory.length === 0 ? (
-          <p className="text-base text-ink/60">No spending this week.</p>
-        ) : (
-          <CardStack>
-            {summary.byCategory.map(({ categoryId, category, total }) => (
-              <StackCard
-                key={categoryId || 'uncategorized'}
-                tone={category?.kind === 'want' ? 'want' : 'need'}
-                icon={category?.emoji}
-                label={category?.kind === 'want' ? 'Want' : 'Need'}
-                name={category?.name ?? 'Uncategorized'}
-                centavos={total}
-              />
-            ))}
-          </CardStack>
-        )}
+        <div className="space-y-3">
+          <h2 className="text-[15px] font-medium text-ink/50">By category</h2>
+          {summary.byCategory.length === 0 ? (
+            <p className="text-base text-ink/60">No spending this week.</p>
+          ) : (
+            <CardStack>
+              {summary.byCategory.map(({ categoryId, category, total }) => (
+                <StackCard
+                  key={categoryId || 'uncategorized'}
+                  tone={category?.kind === 'want' ? 'want' : 'need'}
+                  icon={category?.emoji}
+                  label={category?.kind === 'want' ? 'Want' : 'Need'}
+                  name={category?.name ?? 'Uncategorized'}
+                  centavos={total}
+                />
+              ))}
+            </CardStack>
+          )}
+        </div>
       </div>
     </section>
   )

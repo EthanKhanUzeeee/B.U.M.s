@@ -33,11 +33,7 @@ function parseLocalDate(yyyyMmDd: string): Date | null {
   const month = Number(match[2]) - 1
   const day = Number(match[3])
   const parsed = new Date(year, month, day)
-  if (
-    parsed.getFullYear() !== year ||
-    parsed.getMonth() !== month ||
-    parsed.getDate() !== day
-  ) {
+  if (parsed.getFullYear() !== year || parsed.getMonth() !== month || parsed.getDate() !== day) {
     return null
   }
   return parsed
@@ -325,10 +321,7 @@ export function JarsScreen() {
           }
         />
 
-        <p
-          data-testid="jars-summary"
-          className="text-sm font-medium text-ink/70 tabular-nums"
-        >
+        <p data-testid="jars-summary" className="text-sm font-medium text-ink/70 tabular-nums">
           Reserved {formatPeso(reservedCentavos)} · Free to spend {formatPeso(freeCentavos)}
         </p>
       </div>
@@ -340,7 +333,7 @@ export function JarsScreen() {
       ) : null}
 
       {activeJars.length > 0 ? (
-        <CardStack>
+        <CardStack className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 xl:grid-cols-3 lg:[&>*]:pb-0! lg:[&>*+*]:mt-0!">
           {activeJars.map((jar) => {
             const saved = jarSaved(jar, entries)
             const reached = saved >= jar.target

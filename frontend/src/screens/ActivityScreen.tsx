@@ -152,7 +152,7 @@ function ChipRow<T extends string>({ label, value, options, onChange }: ChipRowP
     <div
       role="group"
       aria-label={label}
-      className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]"
+      className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
     >
       <Chip selected={value === null} onClick={() => onChange(null)}>
         All
@@ -241,10 +241,12 @@ export function ActivityScreen() {
   const selectedForm = selected ? formForEntry(selected) : null
 
   return (
-    <section className="space-y-6">
-      <ScreenHeader label="Everything" title="Activity" />
+    <section className="space-y-6 lg:grid lg:grid-cols-[300px_1fr] lg:items-start lg:gap-x-8 lg:gap-y-6 lg:space-y-0">
+      <div className="lg:col-span-2">
+        <ScreenHeader label="Everything" title="Activity" />
+      </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 lg:sticky lg:top-6 lg:col-start-1 lg:space-y-4">
         <ChipRow
           label="Filter by account"
           value={accountFilter}
@@ -265,35 +267,37 @@ export function ActivityScreen() {
         />
       </div>
 
-      {groups.length === 0 ? (
-        <p className="rounded-[28px] bg-mist p-5 text-base text-ink/60">
-          No entries yet. Tap + to log one.
-        </p>
-      ) : (
-        groups.map(([dayKey, dayEntries]) => (
-          <div key={dayKey} className="space-y-3">
-            <h2 className="text-sm font-semibold tracking-tight text-ink/55">
-              {formatDayHeading(dayKey)}
-            </h2>
-            <CardStack>
-              {dayEntries.map((entry) => {
-                const view = describeEntry(entry, lookups)
-                return (
-                  <StackCard
-                    key={entry.id}
-                    tone={view.tone}
-                    icon={view.icon}
-                    label={view.label}
-                    name={view.name}
-                    amount={view.amount}
-                    onClick={() => setSelected(entry)}
-                  />
-                )
-              })}
-            </CardStack>
-          </div>
-        ))
-      )}
+      <div className="space-y-6 lg:col-start-2">
+        {groups.length === 0 ? (
+          <p className="rounded-[28px] bg-mist p-5 text-base text-ink/60">
+            No entries yet. Tap + to log one.
+          </p>
+        ) : (
+          groups.map(([dayKey, dayEntries]) => (
+            <div key={dayKey} className="space-y-3">
+              <h2 className="text-sm font-semibold tracking-tight text-ink/55">
+                {formatDayHeading(dayKey)}
+              </h2>
+              <CardStack>
+                {dayEntries.map((entry) => {
+                  const view = describeEntry(entry, lookups)
+                  return (
+                    <StackCard
+                      key={entry.id}
+                      tone={view.tone}
+                      icon={view.icon}
+                      label={view.label}
+                      name={view.name}
+                      amount={view.amount}
+                      onClick={() => setSelected(entry)}
+                    />
+                  )
+                })}
+              </CardStack>
+            </div>
+          ))
+        )}
+      </div>
 
       <Sheet
         open={selected !== null}

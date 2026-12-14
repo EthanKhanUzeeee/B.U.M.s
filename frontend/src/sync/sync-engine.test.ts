@@ -102,7 +102,7 @@ describe('pull', () => {
     rows[indexOf('cat-new')] = toCells('categories', {
       ...(await db.categories.get('cat-new'))!,
       name: 'Remote newer',
-      updatedAt: '2026-12-14T08:00:00+08:00',
+      updatedAt: '2099-01-01T08:00:00+08:00',
     })
     rows[indexOf('cat-old')] = toCells('categories', {
       ...(await db.categories.get('cat-old'))!,
@@ -116,7 +116,7 @@ describe('pull', () => {
         emoji: '💻',
         kind: 'want',
         archived: false,
-        updatedAt: '2026-12-14T09:00:00+08:00',
+        updatedAt: '2099-01-01T09:00:00+08:00',
       }),
     )
 

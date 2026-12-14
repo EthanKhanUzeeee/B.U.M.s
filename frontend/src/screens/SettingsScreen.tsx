@@ -14,12 +14,7 @@ import {
   type BackupFile,
 } from '../features/backup'
 import { buildDailyReminderIcs } from '../features/ics'
-import {
-  useAccounts,
-  useCategories,
-  usePresets,
-  useSettingsStatus,
-} from '../hooks/useLiveData'
+import { useAccounts, useCategories, usePresets, useSettingsStatus } from '../hooks/useLiveData'
 import { isSyncConfigured } from '../sync/config'
 import { signIn, signOut, syncNow } from '../sync/sync-engine'
 import { pendingLabel, usePendingCount, useSyncStatus } from '../sync/use-sync'
@@ -82,8 +77,10 @@ export function SettingsScreen() {
   const activeCategories = categories.filter((category) => !category.archived)
 
   return (
-    <section className="space-y-8">
-      <ScreenHeader label="Make it yours" title="Settings" />
+    <section className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-8 lg:space-y-0">
+      <div className="lg:col-span-2">
+        <ScreenHeader label="Make it yours" title="Settings" />
+      </div>
 
       {settings ? (
         <>
@@ -161,7 +158,9 @@ function GoogleSyncSection() {
           </p>
         </div>
         {status.phase === 'offline' || !status.online ? (
-          <p className="text-xs font-medium text-ink">Offline. Changes will sync when you reconnect.</p>
+          <p className="text-xs font-medium text-ink">
+            Offline. Changes will sync when you reconnect.
+          </p>
         ) : status.message ? (
           <p role="status" className="text-xs font-medium text-ink">
             {status.message}
@@ -336,7 +335,9 @@ function CategoriesSection({ categories }: { categories: readonly Category[] }) 
                 aria-label={`${category.name} is a ${isWant ? 'want' : 'need'}. Switch to ${isWant ? 'need' : 'want'}`}
                 onClick={() => void toggleKind(category)}
                 className={`min-h-[44px] min-w-[72px] rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                  isWant ? 'bg-white text-ink ring-1 ring-pink/30 hover:bg-mist' : 'bg-white text-ink hover:bg-blush'
+                  isWant
+                    ? 'bg-white text-ink ring-1 ring-pink/30 hover:bg-mist'
+                    : 'bg-white text-ink hover:bg-blush'
                 }`}
               >
                 {isWant ? 'Want' : 'Need'}
@@ -364,7 +365,11 @@ function CategoriesSection({ categories }: { categories: readonly Category[] }) 
           </label>
           <label className="block space-y-1">
             <span className={labelTextClass}>Category name</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className={inputClass}
+            />
           </label>
         </div>
         <label className="block space-y-1">
@@ -398,7 +403,9 @@ interface PresetsSectionProps {
 function PresetsSection({ presets, accounts, categories }: PresetsSectionProps) {
   // null = closed, 'new' = adding, otherwise the preset being edited.
   const [editing, setEditing] = useState<Preset | 'new' | null>(null)
-  const sorted = [...presets].sort((a, b) => b.useCount - a.useCount || a.name.localeCompare(b.name))
+  const sorted = [...presets].sort(
+    (a, b) => b.useCount - a.useCount || a.name.localeCompare(b.name),
+  )
 
   return (
     <SettingsSection title="Presets">
@@ -519,7 +526,11 @@ function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
         </label>
         <label className="block space-y-1">
           <span className={labelTextClass}>Name</span>
-          <input value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className={inputClass}
+          />
         </label>
       </div>
       <FieldError message={touched ? nameError : null} />
@@ -535,7 +546,11 @@ function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
       <FieldError message={touched || amountText !== '' ? amountError : null} />
       <label className="block space-y-1">
         <span className={labelTextClass}>Account</span>
-        <select value={accountId} onChange={(event) => setAccountId(event.target.value)} className={inputClass}>
+        <select
+          value={accountId}
+          onChange={(event) => setAccountId(event.target.value)}
+          className={inputClass}
+        >
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
               {account.emoji} {account.name}
@@ -545,7 +560,11 @@ function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
       </label>
       <label className="block space-y-1">
         <span className={labelTextClass}>Category</span>
-        <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className={inputClass}>
+        <select
+          value={categoryId}
+          onChange={(event) => setCategoryId(event.target.value)}
+          className={inputClass}
+        >
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.emoji} {category.name}
@@ -627,16 +646,28 @@ function BackupSection() {
         </label>
         <FieldError message={importError} />
         {pending ? (
-          <div role="group" aria-label="Confirm import" className="space-y-3 rounded-[20px] bg-white p-4">
+          <div
+            role="group"
+            aria-label="Confirm import"
+            className="space-y-3 rounded-[20px] bg-white p-4"
+          >
             <p className="text-sm font-semibold text-ink">
               Replace all data on this phone with this backup ({pending.tables.entries.length}{' '}
               entries, {pending.tables.accounts.length} accounts)? This cannot be undone.
             </p>
             <div className="flex justify-end gap-2">
-              <button type="button" className={secondaryButtonClass} onClick={() => setPending(null)}>
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                onClick={() => setPending(null)}
+              >
                 Cancel
               </button>
-              <button type="button" className={primaryButtonClass} onClick={() => void confirmImport()}>
+              <button
+                type="button"
+                className={primaryButtonClass}
+                onClick={() => void confirmImport()}
+              >
                 Replace my data
               </button>
             </div>

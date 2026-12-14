@@ -163,10 +163,12 @@ export function HomeScreen() {
   }
 
   return (
-    <section className="space-y-8">
-      <ScreenHeader title="Home" rightSlot={<SettingsGearLink />} />
+    <section className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="lg:col-span-2">
+        <ScreenHeader title="Home" rightSlot={<SettingsGearLink />} />
+      </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 lg:col-span-2">
         <p className="text-[15px] font-medium text-ink/50">Free to spend</p>
         <div data-testid="free-to-spend">
           <BigAmount centavos={free} size="xl" />
@@ -177,72 +179,80 @@ export function HomeScreen() {
         </p>
       </div>
 
-      <PinnedJars jars={jars} entries={entries} />
-
-      <div data-slot="checkin-card">
-        {isCheckinDue(now, settings) ? (
-          <div className="flex items-center justify-between gap-4 rounded-[24px] bg-plum p-5 text-white">
-            <div>
-              <p className="text-base font-semibold tracking-tight">Evening check-in · 60 seconds</p>
-              <p className="text-sm font-medium text-white/70">Catch what you missed and close the day.</p>
-            </div>
-            <Link
-              to="/checkin"
-              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-plum transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              Start
-            </Link>
-          </div>
-        ) : null}
+      <div className="lg:col-start-1">
+        <PinnedJars jars={jars} entries={entries} />
       </div>
 
-      {editingLog && lastLog ? (
-        <LogEditor
-          key={lastLog.entryId}
-          log={lastLog}
-          accounts={activeAccounts}
-          onCancel={() => setEditingLog(false)}
-          onSave={handleSaveLogEdit}
-        />
-      ) : null}
-
-      {defaultOffer ? (
-        <div
-          role="group"
-          aria-label="Update preset default"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-blush p-4"
-        >
-          <p className="text-sm font-semibold text-ink">
-            Make {formatPeso(defaultOffer.amount)} the default for {defaultOffer.preset.name}?
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className={secondaryButtonClass}
-              onClick={() => void handleDefaultOffer(false)}
-            >
-              Not now
-            </button>
-            <button
-              type="button"
-              className={primaryButtonClass}
-              onClick={() => void handleDefaultOffer(true)}
-            >
-              Make default
-            </button>
-          </div>
+      <div className="space-y-8 lg:col-start-2 lg:row-span-1">
+        <div data-slot="checkin-card">
+          {isCheckinDue(now, settings) ? (
+            <div className="flex items-center justify-between gap-4 rounded-[24px] bg-plum p-5 text-white">
+              <div>
+                <p className="text-base font-semibold tracking-tight">
+                  Evening check-in · 60 seconds
+                </p>
+                <p className="text-sm font-medium text-white/70">
+                  Catch what you missed and close the day.
+                </p>
+              </div>
+              <Link
+                to="/checkin"
+                className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-plum transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Start
+              </Link>
+            </div>
+          ) : null}
         </div>
-      ) : null}
 
-      <PresetGrid
-        presets={presets}
-        categories={categories}
-        onTap={(preset) => void handlePresetTap(preset)}
-        onEdit={setPresetEditing}
-        onCustom={() => navigate('?add=expense')}
-      />
+        {editingLog && lastLog ? (
+          <LogEditor
+            key={lastLog.entryId}
+            log={lastLog}
+            accounts={activeAccounts}
+            onCancel={() => setEditingLog(false)}
+            onSave={handleSaveLogEdit}
+          />
+        ) : null}
 
-      <nav aria-label="More" className="flex flex-wrap gap-2">
+        {defaultOffer ? (
+          <div
+            role="group"
+            aria-label="Update preset default"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-blush p-4"
+          >
+            <p className="text-sm font-semibold text-ink">
+              Make {formatPeso(defaultOffer.amount)} the default for {defaultOffer.preset.name}?
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                onClick={() => void handleDefaultOffer(false)}
+              >
+                Not now
+              </button>
+              <button
+                type="button"
+                className={primaryButtonClass}
+                onClick={() => void handleDefaultOffer(true)}
+              >
+                Make default
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <PresetGrid
+          presets={presets}
+          categories={categories}
+          onTap={(preset) => void handlePresetTap(preset)}
+          onEdit={setPresetEditing}
+          onCustom={() => navigate('?add=expense')}
+        />
+      </div>
+
+      <nav aria-label="More" className="flex flex-wrap gap-2 lg:col-span-2">
         <Link to="/accounts" className={pillLinkClass}>
           Accounts
         </Link>

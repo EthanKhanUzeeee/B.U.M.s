@@ -82,7 +82,7 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
   return (
     <section aria-label="Presets" className="space-y-3">
       <h2 className="text-[15px] font-medium text-ink/50">One-tap</h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
         {sorted.map((preset) => (
           <li key={preset.id}>
             <PresetTile

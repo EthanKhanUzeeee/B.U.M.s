@@ -96,7 +96,7 @@ export function AccountsScreen() {
       </div>
 
       {activeAccounts.length > 0 ? (
-        <CardStack>
+        <CardStack className="lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 lg:[&>*]:pb-0! lg:[&>*+*]:mt-0!">
           {activeAccounts.map((account) => {
             const balance = accountBalance(account, entries)
             return (
@@ -190,7 +190,10 @@ export function AccountsScreen() {
 
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="add-account-balance" className="block text-xs font-medium text-ink/65">
+              <label
+                htmlFor="add-account-balance"
+                className="block text-xs font-medium text-ink/65"
+              >
                 Opening balance (₱)
               </label>
               <input
