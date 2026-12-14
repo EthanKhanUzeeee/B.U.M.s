@@ -63,6 +63,22 @@ const JAR_EMOJI_CHOICES = ['🎯', '🛡️', '✈️', '💻', '🎓', '🏠'] 
 
 const CATEGORY_KIND_BY_ID = new Map(starterCategories.map((c) => [c.id, c.kind]))
 
+/** Names the step in the heading while "Step N of 3" stays in the screen label. */
+const STEP_COPY = {
+  1: {
+    title: 'Add accounts',
+    hint: 'Add the accounts you spend from with what is in them today.',
+  },
+  2: {
+    title: 'Choose presets',
+    hint: `Toggle your starter one-tap presets. ${starterCategories.length} starter categories are created automatically.`,
+  },
+  3: {
+    title: 'Set a savings goal',
+    hint: 'Optionally create your first goal jar to set money aside, or skip for now.',
+  },
+} as const
+
 function buildInitialAccounts(): AccountDraft[] {
   return [
     {
@@ -203,6 +219,24 @@ export function SetupScreen() {
     setStep(3)
   }
 
+  function goBack() {
+    setError(null)
+    setStep((prev) => (prev === 3 ? 2 : 1))
+  }
+
+  /** One primary action for the shared row: advance a step, or finish setup. */
+  function handlePrimaryAction() {
+    if (step === 1) {
+      handleStep1Next()
+      return
+    }
+    if (step === 2) {
+      handleStep2Next()
+      return
+    }
+    void finishSetup(true)
+  }
+
   async function finishSetup(includeJar: boolean) {
     const trimmedJarName = jarDraft.name.trim()
     const trimmedJarTarget = jarDraft.targetText.trim()
@@ -293,8 +327,14 @@ export function SetupScreen() {
     }
   }
 
+  // Setup renders without the app nav, and the app frame caps it at 480px. At lg it
+  // becomes its own full-height page so the presets step can widen to a 2-column grid.
+  const stepWidth = step === 2 ? 'lg:max-w-[880px]' : 'lg:max-w-[480px]'
+
   return (
-    <section className="space-y-6">
+    <section
+      className={`mx-auto w-full max-w-[480px] space-y-6 lg:fixed lg:inset-0 lg:z-10 lg:overflow-y-auto lg:bg-mist lg:px-10 lg:py-12 ${stepWidth}`}
+    >
       <ScreenHeader label={`Welcome · Step ${step} of 3`} title="Setup" />
 
       <div className="flex gap-2" aria-label="Setup progress">
@@ -308,12 +348,16 @@ export function SetupScreen() {
         ))}
       </div>
 
+      <div className="space-y-1.5">
+        <h2 className="text-2xl font-bold leading-none tracking-tight text-ink">
+          {STEP_COPY[step].title}
+        </h2>
+        <p className="text-sm text-ink/65">{STEP_COPY[step].hint}</p>
+      </div>
+
       {step === 1 ? (
         <div className="space-y-5">
           <div className="space-y-2">
-            <p className="text-sm text-ink/65">
-              Add the accounts you spend from with what is in them today.
-            </p>
             <div className="pt-1">
               <p className="text-xs font-medium text-ink/55">Starting total</p>
               <BigAmount centavos={totalPreviewCentavos} size="lg" />
@@ -450,34 +494,12 @@ export function SetupScreen() {
             <PlusIcon className="h-4 w-4" />
             <span>Add another account</span>
           </button>
-
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum"
-            >
-              {error}
-            </p>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={handleStep1Next}
-            className="min-h-[44px] w-full rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            Next
-          </button>
         </div>
       ) : null}
 
       {step === 2 ? (
         <div className="space-y-5">
-          <p className="text-sm text-ink/65">
-            Toggle your starter one-tap presets. {starterCategories.length} starter categories are
-            created automatically.
-          </p>
-
-          <div className="space-y-3">
+          <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
             {presetsDraft.map((preset) => {
               const cardClass =
                 preset.kind === 'want'
@@ -574,44 +596,11 @@ export function SetupScreen() {
               )
             })}
           </div>
-
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum"
-            >
-              {error}
-            </p>
-          ) : null}
-
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setError(null)
-                setStep(1)
-              }}
-              className="min-h-[44px] flex-1 rounded-full bg-mist px-5 text-sm font-semibold text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Back
-            </button>
-            <button
-              type="button"
-              onClick={handleStep2Next}
-              className="min-h-[44px] flex-[2] rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Next
-            </button>
-          </div>
         </div>
       ) : null}
 
       {step === 3 ? (
         <div className="space-y-5">
-          <p className="text-sm text-ink/65">
-            Optionally create your first goal jar to set money aside, or skip for now.
-          </p>
-
           <div className="space-y-4 rounded-[28px] bg-plum p-5 text-white">
             <div className="space-y-1.5">
               <label htmlFor="setup-jar-name" className="block text-xs font-medium text-white/80">
@@ -687,47 +676,51 @@ export function SetupScreen() {
               ))}
             </div>
           </div>
+        </div>
+      ) : null}
 
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum"
-            >
-              {error}
-            </p>
-          ) : null}
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum"
+        >
+          {error}
+        </p>
+      ) : null}
 
-          <div className="flex gap-3">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => {
-                setError(null)
-                setStep(2)
-              }}
-              className="min-h-[44px] rounded-full bg-mist px-4 text-sm font-semibold text-ink transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Back
-            </button>
+      <div className="flex items-center gap-3">
+        {step > 1 ? (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={goBack}
+            className="min-h-[44px] rounded-full bg-mist px-5 text-sm font-semibold text-ink transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Back
+          </button>
+        ) : null}
+
+        <div className="ml-auto flex items-center gap-3">
+          {step === 3 ? (
             <button
               type="button"
               disabled={saving}
               onClick={() => void finishSetup(false)}
-              className="min-h-[44px] flex-1 rounded-full bg-mist px-4 text-sm font-semibold text-ink transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="min-h-[44px] rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Skip
             </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void finishSetup(true)}
-              className="min-h-[44px] flex-1 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              {saving ? 'Saving...' : 'Finish'}
-            </button>
-          </div>
+          ) : null}
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handlePrimaryAction}
+            className="min-h-[44px] rounded-full bg-ink px-7 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {step === 3 ? (saving ? 'Saving...' : 'Finish') : 'Next'}
+          </button>
         </div>
-      ) : null}
+      </div>
     </section>
   )
 }
