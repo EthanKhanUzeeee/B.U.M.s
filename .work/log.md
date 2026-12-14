@@ -68,3 +68,11 @@
 2026-12-14 07:20 | T010 | claude | assumption | dot: Offline beats pending; shows N waiting even when signed out
 2026-12-14 07:15 | T010 | hub | pass | pnpm check 115/115, browser ok, reviewer PASS; live sign-in untested
 2026-12-14 08:19 | - | hub | done | Deployed to https://bums-kvfg.onrender.com; live check 375+1440 ok; SW registration error seen only in the embedded browser pane (files serve 200) — verify on phone
+
+- 2026-12-14 10:57 | agent `deepseek-frontend` | T012 | fail: timeout (exit 124, free-tier freeze) | result: .work/results/T012.md | model: deepseek-v4.1-flash-free
+- 2026-12-14 10:58 | agent `deepseek-frontend` | T011 | ready: files written, run ended with ECONNRESET before summary (exit 0), tester to check | result: .work/results/T011.md | model: deepseek-v4.1-flash-free
+2026-12-14 11:05 | T012 | claude-builder | ready | pnpm check: 1 unrelated sync-engine test failing
+2026-12-14 11:05 | T012 | claude-builder | assumption | Spent today left in top Free-to-spend block
+2026-12-14 11:02 | T012 | hub | pass | claude-builder build, pnpm check 119/119, reviewer PASS
+2026-12-14 11:02 | T011 | hub | retry-1 | reviewer FAIL: wordmark renders below nav links at lg (order classes)
+2026-12-14 11:06 | T011 | hub | pass | retry-1 by claude-builder (deepseek retry blocked by permission check), hub one-class tweak, 119/119, browser ok, reviewer PASS
