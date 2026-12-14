@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { EntryForm } from '../components/AddSheet'
 import { CardStack } from '../components/CardStack'
 import {
@@ -170,12 +171,64 @@ function ChipRow<T extends string>({ label, value, options, onChange }: ChipRowP
   )
 }
 
+interface FilterBlockProps {
+  label: string
+  htmlFor?: string
+  children: ReactNode
+}
+
+/**
+ * One filter entry. Below `lg` the blocks stack as the existing chip rows; at `lg`
+ * they line up in the toolbar and the label names the group.
+ */
+function FilterBlock({ label, htmlFor, children }: FilterBlockProps) {
+  const labelClass = 'hidden text-xs font-semibold tracking-wide text-ink/50 uppercase lg:block'
+  return (
+    <div className="space-y-2 lg:min-w-0 lg:flex-1 lg:space-y-1.5">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className={labelClass}>
+          {label}
+        </label>
+      ) : (
+        <p className={labelClass}>{label}</p>
+      )}
+      {children}
+    </div>
+  )
+}
+
+const primaryActionClass =
+  'min-h-[44px] rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+
+const secondaryActionClass =
+  'min-h-[44px] rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+
+interface EmptyStateProps {
+  title: string
+  body: string
+  action?: ReactNode
+}
+
+/** Empty ledger card: says why the list is empty and offers the next action. */
+function EmptyState({ title, body, action }: EmptyStateProps) {
+  return (
+    <div className="space-y-4 rounded-[28px] border border-ink/8 bg-mist p-5 lg:bg-white">
+      <div className="space-y-1">
+        <p className="text-base font-semibold tracking-tight text-ink">{title}</p>
+        <p className="text-sm leading-relaxed text-ink/60">{body}</p>
+      </div>
+      {action}
+    </div>
+  )
+}
+
 /** Full ledger of live entries grouped by day, with filters and tap-to-edit or delete. */
 export function ActivityScreen() {
   const accounts = useAccounts()
   const categories = useCategories()
   const jars = useJars()
   const entries = useEntries()
+  const navigate = useNavigate()
 
   const [accountFilter, setAccountFilter] = useState<string | null>(null)
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
@@ -193,8 +246,10 @@ export function ActivityScreen() {
     [accounts, categories, jars],
   )
 
+  const allEntries = useMemo(() => liveEntries(entries), [entries])
+
   const groups = useMemo(() => {
-    const filtered = liveEntries(entries)
+    const filtered = allEntries
       .filter(
         (entry) =>
           accountFilter === null ||
@@ -213,7 +268,7 @@ export function ActivityScreen() {
       else byDay.set(key, [entry])
     }
     return [...byDay.entries()]
-  }, [entries, accountFilter, categoryFilter, typeFilter])
+  }, [allEntries, accountFilter, categoryFilter, typeFilter])
 
   const accountOptions = accounts
     .filter((a) => !a.archived)
@@ -226,6 +281,12 @@ export function ActivityScreen() {
     setSelected(null)
     setConfirmingDelete(false)
     setDeleteError(null)
+  }
+
+  function clearFilters() {
+    setAccountFilter(null)
+    setCategoryFilter(null)
+    setTypeFilter(null)
   }
 
   async function handleDelete() {
@@ -241,37 +302,82 @@ export function ActivityScreen() {
   const selectedForm = selected ? formForEntry(selected) : null
 
   return (
-    <section className="space-y-6 lg:grid lg:grid-cols-[300px_1fr] lg:items-start lg:gap-x-8 lg:gap-y-6 lg:space-y-0">
-      <div className="lg:col-span-2">
-        <ScreenHeader label="Everything" title="Activity" />
+    <section className="space-y-6">
+      <ScreenHeader label="Everything" title="Activity" />
+
+      <div className="space-y-2 lg:flex lg:items-start lg:gap-6 lg:space-y-0 lg:rounded-[24px] lg:border lg:border-ink/8 lg:bg-white lg:p-4">
+        <FilterBlock label="Account">
+          <ChipRow
+            label="Filter by account"
+            value={accountFilter}
+            options={accountOptions}
+            onChange={setAccountFilter}
+          />
+        </FilterBlock>
+
+        <FilterBlock label="Category" htmlFor="activity-category-filter">
+          <div className="lg:hidden">
+            <ChipRow
+              label="Filter by category"
+              value={categoryFilter}
+              options={categoryOptions}
+              onChange={setCategoryFilter}
+            />
+          </div>
+          <select
+            id="activity-category-filter"
+            value={categoryFilter ?? ''}
+            onChange={(event) =>
+              setCategoryFilter(event.target.value === '' ? null : event.target.value)
+            }
+            className="hidden min-h-[44px] w-full rounded-full border border-ink/10 bg-mist px-4 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:mt-0 lg:block"
+          >
+            <option value="">All categories</option>
+            {categoryOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </FilterBlock>
+
+        <FilterBlock label="Type">
+          <ChipRow
+            label="Filter by type"
+            value={typeFilter}
+            options={TYPE_FILTERS}
+            onChange={setTypeFilter}
+          />
+        </FilterBlock>
       </div>
 
-      <div className="space-y-2 lg:sticky lg:top-6 lg:col-start-1 lg:space-y-4">
-        <ChipRow
-          label="Filter by account"
-          value={accountFilter}
-          options={accountOptions}
-          onChange={setAccountFilter}
-        />
-        <ChipRow
-          label="Filter by category"
-          value={categoryFilter}
-          options={categoryOptions}
-          onChange={setCategoryFilter}
-        />
-        <ChipRow
-          label="Filter by type"
-          value={typeFilter}
-          options={TYPE_FILTERS}
-          onChange={setTypeFilter}
-        />
-      </div>
-
-      <div className="space-y-6 lg:col-start-2">
+      <div className="space-y-6">
         {groups.length === 0 ? (
-          <p className="rounded-[28px] bg-mist p-5 text-base text-ink/60">
-            No entries yet. Tap + to log one.
-          </p>
+          allEntries.length === 0 ? (
+            <EmptyState
+              title="No transactions yet"
+              body="Log your first expense, income, or transfer to see it here."
+              action={
+                <button
+                  type="button"
+                  onClick={() => navigate('?add=expense')}
+                  className={primaryActionClass}
+                >
+                  Log a transaction
+                </button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="No matching transactions"
+              body="Try another account, category, or type."
+              action={
+                <button type="button" onClick={clearFilters} className={secondaryActionClass}>
+                  Clear filters
+                </button>
+              }
+            />
+          )
         ) : (
           groups.map(([dayKey, dayEntries]) => (
             <div key={dayKey} className="space-y-3">

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { db } from '../data/db'
 import { liveEntries } from '../data/ledger'
@@ -65,10 +65,16 @@ async function seed() {
   })
 }
 
+function LocationProbe() {
+  const location = useLocation()
+  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>
+}
+
 function renderActivity() {
   return render(
     <MemoryRouter initialEntries={['/activity']}>
       <ActivityScreen />
+      <LocationProbe />
     </MemoryRouter>,
   )
 }
@@ -152,5 +158,45 @@ describe('ActivityScreen', () => {
 
     expect(await screen.findByText('−₱90.00')).toBeInTheDocument()
     expect(screen.queryByText('−₱75.50')).not.toBeInTheDocument()
+  })
+
+  test('first-use empty state offers logging a transaction', async () => {
+    renderActivity()
+
+    expect(await screen.findByText('No transactions yet')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Log a transaction' }))
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/activity?add=expense'),
+    )
+  })
+
+  test('filters that hide every entry show a clear-filters action', async () => {
+    await seed()
+    await upsert('accounts', {
+      id: 'acc-bank',
+      name: 'BPI',
+      kind: 'bank',
+      emoji: '🏦',
+      openingBalance: 0,
+      lastCheckedAt: null,
+      archived: false,
+    })
+    renderActivity()
+    await screen.findByText('Lunch')
+
+    const accountRow = screen.getByRole('group', { name: 'Filter by account' })
+    await waitFor(() =>
+      expect(within(accountRow).getByRole('button', { name: '🏦 BPI' })).toBeTruthy(),
+    )
+    fireEvent.click(within(accountRow).getByRole('button', { name: '🏦 BPI' }))
+
+    expect(screen.queryByText('Lunch')).not.toBeInTheDocument()
+    expect(screen.getByText('No matching transactions')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(await screen.findByText('Lunch')).toBeInTheDocument()
+    expect(screen.queryByText('No matching transactions')).not.toBeInTheDocument()
   })
 })
