@@ -74,10 +74,3 @@ Go to http://localhost:5173. On your phone, open the deployed site and choose **
 - **Check-in:** a short evening review of the day and one or two account balances.
 - **Need / Want:** the tag on each category; trade-off alerts only fire for wants.
 
-## Put it online
-
-BUMs deploys to Render as a static site (build command `pnpm install && pnpm build`, publish folder `frontend/dist`). Add the Render URL to your OAuth client's authorized origins.
-
-## Using Claude Code?
-
-Open the WebAgent folder and name the project, for example `projects/bums: add a dark mode toggle`. The plan lives in `.work/plan.md` and the data shapes in `.work/api-contract.md`.
