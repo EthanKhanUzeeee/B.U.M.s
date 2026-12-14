@@ -444,8 +444,22 @@ export function JarsScreen() {
           })}
         </CardStack>
       ) : (
-        <div className="rounded-[28px] border border-ink/8 bg-mist p-5 text-sm text-ink/70">
-          No jars yet. Tap + New jar to set money aside for a goal.
+        <div className="space-y-3 rounded-[28px] border border-ink/8 bg-mist p-5">
+          <p className="text-lg font-bold tracking-tight text-ink">No jars yet</p>
+          <p className="max-w-md text-sm text-ink/70">
+            Jars set money aside for a goal. It stays in your accounts.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setPinMessage(null)
+              setEditingJar(null)
+              setEditorOpen(true)
+            }}
+            className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Create your first jar
+          </button>
         </div>
       )}
 

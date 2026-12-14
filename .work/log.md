@@ -89,3 +89,5 @@
 2026-12-14 12:35 | T014 | deepseek-frontend | assumption | Empty-state card is mist on mobile and white at lg for contrast on the mist page
 2026-12-14 12:36 | T014 | deepseek-frontend | ready | ActivityScreen.tsx, activity.test.tsx; not verified: shell commands forbidden for workers, hub to run pnpm check
 2026-12-14 12:14 | T014 | hub | pass | deepseek-frontend EXIT 0 ~370 s, pnpm check 121/121, reviewer PASS
+2026-12-14 12:16 | T015 | deepseek-frontend | ready | AccountsScreen.tsx, JarsScreen.tsx, jars.test.tsx; EXIT=0 ~111 s, no continue, not verified: shell commands forbidden for workers, hub to run pnpm check; model: deepseek-v4.1-flash-free
+2026-12-14 12:17 | T015 | hub | pass | deepseek-frontend EXIT 0 111 s, pnpm check 122/122, reviewer PASS

@@ -240,6 +240,21 @@ describe('JarsScreen', () => {
     expect(noDeadlineCard).not.toHaveTextContent('/week')
   })
 
+  test('empty state explains jars and opens the jar form', async () => {
+    render(<JarsScreen />)
+
+    expect(await screen.findByText(/no jars yet/i)).toBeInTheDocument()
+    expect(
+      screen.getByText('Jars set money aside for a goal. It stays in your accounts.'),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create your first jar' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'New jar' })).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Jar name')).toBeInTheDocument()
+  })
+
   test('creates, edits, and archives a jar via JarEditor', async () => {
     render(<JarsScreen />)
 

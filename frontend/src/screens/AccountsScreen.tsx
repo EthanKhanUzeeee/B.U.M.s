@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
-import { PlusIcon } from '../components/Icons'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { StackCard } from '../components/StackCard'
 import { accountBalance, totalBalance } from '../data/ledger'
@@ -88,7 +87,22 @@ export function AccountsScreen() {
 
   return (
     <section className="space-y-6">
-      <ScreenHeader label="Your money" title="Accounts" />
+      <ScreenHeader
+        label="Your money"
+        title="Accounts"
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => {
+              resetForm()
+              setShowAddForm(true)
+            }}
+            className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            + Add account
+          </button>
+        }
+      />
 
       <div className="space-y-1.5" data-testid="accounts-total">
         <p className="text-sm font-medium text-ink/55">Total balance</p>
@@ -118,19 +132,7 @@ export function AccountsScreen() {
         </div>
       )}
 
-      {!showAddForm ? (
-        <button
-          type="button"
-          onClick={() => {
-            resetForm()
-            setShowAddForm(true)
-          }}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        >
-          <PlusIcon className="h-4 w-4" />
-          <span>+ Add account</span>
-        </button>
-      ) : (
+      {showAddForm ? (
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -256,7 +258,7 @@ export function AccountsScreen() {
             {saving ? 'Saving...' : 'Save account'}
           </button>
         </form>
-      )}
+      ) : null}
     </section>
   )
 }
