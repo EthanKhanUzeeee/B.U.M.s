@@ -76,3 +76,8 @@
 2026-12-14 11:02 | T012 | hub | pass | claude-builder build, pnpm check 119/119, reviewer PASS
 2026-12-14 11:02 | T011 | hub | retry-1 | reviewer FAIL: wordmark renders below nav links at lg (order classes)
 2026-12-14 11:06 | T011 | hub | pass | retry-1 by claude-builder (deepseek retry blocked by permission check), hub one-class tweak, 119/119, browser ok, reviewer PASS
+
+- 2026-12-14 11:58 deepseek-frontend T013 fail: OpenCode run blocked by permission check (no EXIT value). model: deepseek-v4.1-flash-free
+
+- 2026-12-14 12:05 deepseek-frontend T013 ready: EXIT=0, 330 s, no time limit, files: HomeScreen.tsx, PresetGrid.tsx, home.test.tsx. model: deepseek-v4.1-flash-free
+2026-12-14 12:06 | T013 | hub | pass | deepseek-frontend EXIT 0 330 s, pnpm check 119/119, reviewer PASS

@@ -81,8 +81,19 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
 
   return (
     <section aria-label="Presets" className="space-y-3">
-      <h2 className="text-[15px] font-medium text-ink/50">One-tap</h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[15px] font-medium text-ink/50">One-tap</h2>
+        {/* Desktop header action; the dashed tile below stays for mobile only. */}
+        <button
+          type="button"
+          onClick={onCustom}
+          className="hidden min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:inline-flex"
+        >
+          <PlusIcon className="h-4 w-4" />
+          <span>+ Custom</span>
+        </button>
+      </div>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 lg:gap-4">
         {sorted.map((preset) => (
           <li key={preset.id}>
             <PresetTile
@@ -93,7 +104,7 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
             />
           </li>
         ))}
-        <li>
+        <li className="lg:hidden">
           <button
             type="button"
             onClick={onCustom}

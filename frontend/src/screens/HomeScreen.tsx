@@ -93,6 +93,7 @@ export function HomeScreen() {
   const total = totalBalance(accounts, entries)
   const spentToday = spendingBetween(entries, today, today)
   const activeAccounts = accounts.filter((account) => !account.archived)
+  const checkinDue = isCheckinDue(now, settings)
 
   async function handlePresetTap(preset: Preset) {
     const entry = await addEntry({
@@ -168,7 +169,8 @@ export function HomeScreen() {
         <ScreenHeader title="Home" rightSlot={<SettingsGearLink />} />
       </div>
 
-      <div className="space-y-2 lg:col-span-2">
+      {/* Desktop: left column = balance, check-in, pinned jars. Mobile keeps today's order. */}
+      <div className="space-y-2 lg:col-start-1 lg:row-start-2 lg:space-y-3">
         <p className="text-[15px] font-medium text-ink/50">Free to spend</p>
         <div data-testid="free-to-spend">
           <BigAmount centavos={free} size="xl" />
@@ -179,32 +181,46 @@ export function HomeScreen() {
         </p>
       </div>
 
-      <div className="lg:col-start-1">
+      <div className="lg:col-start-1 lg:row-start-4">
         <PinnedJars jars={jars} entries={entries} />
       </div>
 
-      <div className="space-y-8 lg:col-start-2 lg:row-span-1">
-        <div data-slot="checkin-card">
-          {isCheckinDue(now, settings) ? (
-            <div className="flex items-center justify-between gap-4 rounded-[24px] bg-plum p-5 text-white">
-              <div>
-                <p className="text-base font-semibold tracking-tight">
-                  Evening check-in · 60 seconds
-                </p>
-                <p className="text-sm font-medium text-white/70">
-                  Catch what you missed and close the day.
-                </p>
-              </div>
-              <Link
-                to="/checkin"
-                className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-plum transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Start
-              </Link>
+      <div
+        data-slot="checkin-card"
+        className={
+          checkinDue
+            ? 'lg:col-start-1 lg:row-start-3'
+            : 'hidden lg:col-start-1 lg:row-start-3 lg:block'
+        }
+      >
+        {checkinDue ? (
+          <div className="flex items-center justify-between gap-4 rounded-[24px] bg-plum p-5 text-white">
+            <div>
+              <p className="text-base font-semibold tracking-tight">
+                Evening check-in · 60 seconds
+              </p>
+              <p className="text-sm font-medium text-white/70">
+                Catch what you missed and close the day.
+              </p>
             </div>
-          ) : null}
-        </div>
+            <Link
+              to="/checkin"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-plum transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Start
+            </Link>
+          </div>
+        ) : (
+          <Link
+            to="/checkin"
+            className={`${pillLinkClass} lg:bg-white lg:ring-1 lg:ring-ink/10 lg:hover:bg-white`}
+          >
+            Check-in
+          </Link>
+        )}
+      </div>
 
+      <div className="space-y-8 lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:space-y-6">
         {editingLog && lastLog ? (
           <LogEditor
             key={lastLog.entryId}
@@ -252,7 +268,7 @@ export function HomeScreen() {
         />
       </div>
 
-      <nav aria-label="More" className="flex flex-wrap gap-2 lg:col-span-2">
+      <nav aria-label="More" className="flex flex-wrap gap-2 lg:hidden">
         <Link to="/accounts" className={pillLinkClass}>
           Accounts
         </Link>
@@ -296,7 +312,7 @@ function SettingsGearLink() {
     <Link
       to="/settings"
       aria-label="Open settings"
-      className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden"
     >
       <svg
         aria-hidden="true"

@@ -115,7 +115,8 @@ describe('HomeScreen', () => {
     ])
     expect(document.querySelector('[data-slot="checkin-card"]')).not.toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: /\+ Custom/ }))
+    // Two "+ Custom" controls exist (desktop header button and mobile tile); both add an expense.
+    fireEvent.click(screen.getAllByRole('button', { name: /\+ Custom/ })[0])
     expect(screen.getByTestId('location')).toHaveTextContent('/?add=expense')
   })
 
