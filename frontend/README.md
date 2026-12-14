@@ -44,7 +44,7 @@ The app asks only for the `drive.file` permission: it can see the sheet it creat
 
 ## Put it online
 
-Render static site: build `pnpm install && pnpm build`, publish `dist`.
+Live: https://bums-kvfg.onrender.com (Render static site `bums`, root `render.yaml`). Push to `main` to redeploy. Render provides pnpm from `packageManager`, so the build command is `pnpm install --frozen-lockfile && pnpm build` (no `corepack enable`).
 
 ## Common problems
 

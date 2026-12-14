@@ -16,6 +16,10 @@ Personal peso budget app for one college student: one-tap logging, unified balan
 - Lint: `pnpm lint` · Typecheck: `pnpm typecheck` · Test: `pnpm test` · Build: `pnpm build`
 - All checks: `pnpm check`
 
+## Deploy
+- Live: https://bums-kvfg.onrender.com — Render static site `bums` (Blueprint `render.yaml`), auto-deploys from `main`.
+- Render env: `VITE_GOOGLE_CLIENT_ID` (sync: false). OAuth origins: localhost:5173 and the Render URL.
+
 ## Design
 - No Figma. Style reference: `.work/context/design/reference-bankease.webp` (style only).
 - Palette tokens in `frontend/src/index.css`: white #FFFFFF, mist #F5F5F7, ink #111111, pink #DF3EB8, plum #6B123E, blush #F7EDF5.

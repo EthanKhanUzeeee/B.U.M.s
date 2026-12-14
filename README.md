@@ -76,7 +76,12 @@ Go to http://localhost:5173. On your phone, open the deployed site and choose **
 
 ## Put it online
 
-BUMs deploys to Render as a static site (build command `pnpm install && pnpm build`, publish folder `frontend/dist`). Add the Render URL to your OAuth client's authorized origins.
+BUMs is live at **https://bums-kvfg.onrender.com** (Render static site `bums`, defined in `render.yaml`).
+
+- **Redeploy:** push to `main`; Render rebuilds automatically.
+- **Settings:** `VITE_GOOGLE_CLIENT_ID` is set in the Render dashboard (bums → Environment). Changing it needs a redeploy.
+- **Google sign-in:** `https://bums-kvfg.onrender.com` must be in your OAuth client's Authorized JavaScript origins.
+- **Phone:** open the URL in Chrome or Safari and choose **Add to Home Screen**.
 
 ## Using Claude Code?
 

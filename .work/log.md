@@ -67,3 +67,4 @@
 2026-12-14 07:20 | T010 | claude | assumption | booleans written as JSON true/false via RAW; TRUE/FALSE text accepted on read
 2026-12-14 07:20 | T010 | claude | assumption | dot: Offline beats pending; shows N waiting even when signed out
 2026-12-14 07:15 | T010 | hub | pass | pnpm check 115/115, browser ok, reviewer PASS; live sign-in untested
+2026-12-14 08:19 | - | hub | done | Deployed to https://bums-kvfg.onrender.com; live check 375+1440 ok; SW registration error seen only in the embedded browser pane (files serve 200) — verify on phone
