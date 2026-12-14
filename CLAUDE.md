@@ -21,9 +21,9 @@ Personal peso budget app for one college student: one-tap logging, unified balan
 - Render env: `VITE_GOOGLE_CLIENT_ID` (sync: false). OAuth origins: localhost:5173 and the Render URL.
 
 ## Design
-- No Figma. Style reference: `.work/context/design/reference-bankease.webp` (style only).
-- Palette tokens in `frontend/src/index.css`: white #FFFFFF, mist #F5F5F7, ink #111111, pink #DF3EB8, plum #6B123E, blush #F7EDF5.
-- Need cards mist/white; want cards blush + pink tints; jar cards plum with white text; pink for actions on large shapes only; small text never pink.
+- No Figma. Design rules: `.work/context/ui-spec.md` (built from `Agents/WebAgent/design-profile.md`, 2026-12-14). References: `.work/context/design/references.md`.
+- Dark only: base #0B0B0C, tile #17171A, raised #232328, fg #F5F5F7, one accent pink #DF3EB8 (main action, progress, one highlight per screen; never small text).
+- The old light palette (white, mist, plum, blush) is retired; screens move to the dark spec through polish tickets.
 
 ## Repo format
 - Branch `main` only.
