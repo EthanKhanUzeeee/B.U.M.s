@@ -1,6 +1,6 @@
-# BUMs
+# B.U.M.s
 
-BUMs is a personal money app for a busy college student. It keeps one live balance across cash, bank accounts and e-wallets, logs everyday spending in one tap, protects savings goals with "jars", and runs a 60-second evening check-in so nothing slips through. All amounts are in Philippine pesos.
+B.U.M.s (Budget, Understanding, and Management system) is a personal money app for a busy college student. It keeps one live balance across cash, bank accounts and e-wallets, logs everyday spending in one tap, protects savings goals with "jars", and runs a 60-second evening check-in so nothing slips through. All amounts are in Philippine pesos.
 
 ## Step 0: Install the tools (one time only)
 
@@ -74,15 +74,3 @@ Go to http://localhost:5173. On your phone, open the deployed site and choose **
 - **Check-in:** a short evening review of the day and one or two account balances.
 - **Need / Want:** the tag on each category; trade-off alerts only fire for wants.
 
-## Put it online
-
-BUMs is live at **https://bums-kvfg.onrender.com** (Render static site `bums`, defined in `render.yaml`).
-
-- **Redeploy:** push to `main`; Render rebuilds automatically.
-- **Settings:** `VITE_GOOGLE_CLIENT_ID` is set in the Render dashboard (bums → Environment). Changing it needs a redeploy.
-- **Google sign-in:** `https://bums-kvfg.onrender.com` must be in your OAuth client's Authorized JavaScript origins.
-- **Phone:** open the URL in Chrome or Safari and choose **Add to Home Screen**.
-
-## Using Claude Code?
-
-Open the WebAgent folder and name the project, for example `projects/bums: add a dark mode toggle`. The plan lives in `.work/plan.md` and the data shapes in `.work/api-contract.md`.
