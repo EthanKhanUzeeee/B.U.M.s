@@ -44,8 +44,7 @@ async function waitForPresetEntry(
 }
 
 /** Active presets sorted by most used, as one-tap tiles, plus a "+ Custom" tile. */
-export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: PresetGridProps) {
-  const kindById = new Map(categories.map((category) => [category.id, category.kind]))
+export function PresetGrid({ presets, onTap, onEdit, onCustom }: PresetGridProps) {
   const [alert, setAlert] = useState<TradeoffAlert | null>(null)
   const dismissAlert = useCallback(() => setAlert(null), [])
   const handledIdsRef = useRef(new Set<string>())
@@ -82,12 +81,12 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
   return (
     <section aria-label="Presets" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-medium text-ink/50">One-tap</h2>
+        <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">One-tap</h2>
         {/* Sidebar-era header action from md; the dashed tile below stays for mobile only. */}
         <button
           type="button"
           onClick={onCustom}
-          className="hidden min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:inline-flex"
+          className="hidden min-h-[44px] items-center gap-2 rounded-full bg-tile px-4 text-sm font-medium text-fg transition-colors hover:bg-raised active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink md:inline-flex"
         >
           <span>+ Custom</span>
         </button>
@@ -97,7 +96,6 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
           <li key={preset.id}>
             <PresetTile
               preset={preset}
-              isWant={kindById.get(preset.categoryId) === 'want'}
               onTap={handleTap}
               onEdit={onEdit}
             />
@@ -107,10 +105,10 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
           <button
             type="button"
             onClick={onCustom}
-            className="flex h-full min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-[24px] border border-dashed border-ink/20 bg-white p-4 text-ink transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="flex h-full min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-[20px] border border-dashed border-fg/10 p-4 text-fg transition-colors hover:bg-raised active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
           >
             <PlusIcon className="h-5 w-5" />
-            <span className="text-sm font-semibold">+ Custom</span>
+            <span className="text-sm font-medium">+ Custom</span>
           </button>
         </li>
       </ul>
@@ -121,12 +119,11 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
 
 interface PresetTileProps {
   preset: Preset
-  isWant: boolean
   onTap: (preset: Preset) => void
   onEdit: (preset: Preset) => void
 }
 
-function PresetTile({ preset, isWant, onTap, onEdit }: PresetTileProps) {
+function PresetTile({ preset, onTap, onEdit }: PresetTileProps) {
   const timerRef = useRef<number | null>(null)
   // After a long-press fires, the following click must not also log an expense.
   const longPressedRef = useRef(false)
@@ -156,10 +153,8 @@ function PresetTile({ preset, isWant, onTap, onEdit }: PresetTileProps) {
     onTap(preset)
   }
 
-  const tone = isWant ? 'bg-blush border-pink/15' : 'bg-mist border-ink/6'
-
   return (
-    <div className={`relative h-full rounded-[24px] border ${tone}`}>
+    <div className="relative h-full rounded-[20px] bg-tile transition-colors hover:bg-raised">
       <button
         type="button"
         aria-label={`Log ${preset.name} ${formatPeso(preset.amount)}`}
@@ -169,19 +164,17 @@ function PresetTile({ preset, isWant, onTap, onEdit }: PresetTileProps) {
         onPointerLeave={clearTimer}
         onPointerCancel={clearTimer}
         onContextMenu={(event) => event.preventDefault()}
-        className="flex h-full min-h-[112px] w-full select-none flex-col items-start justify-between gap-2 rounded-[24px] p-4 text-left text-ink transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="flex h-full min-h-[112px] w-full select-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 text-left text-fg transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
       >
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow-xs ring-1 ring-ink/8"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-raised text-xl"
         >
           {preset.emoji}
         </span>
         <span className="block w-full">
-          <span className="block truncate text-base font-semibold tracking-tight">
-            {preset.name}
-          </span>
-          <span className="block text-sm font-medium tabular-nums text-ink/60">
+          <span className="block truncate text-base font-medium">{preset.name}</span>
+          <span className="block font-mono text-sm tabular-nums text-fg/60">
             {formatPeso(preset.amount)}
           </span>
         </span>
@@ -190,17 +183,17 @@ function PresetTile({ preset, isWant, onTap, onEdit }: PresetTileProps) {
         type="button"
         aria-label={`Edit ${preset.name} preset`}
         onClick={() => onEdit(preset)}
-        className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full text-ink/40 transition-colors hover:bg-white/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full text-fg/40 transition-colors hover:bg-raised hover:text-fg active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth={2}
+          strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="h-4 w-4"
+          className="h-5 w-5"
         >
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />

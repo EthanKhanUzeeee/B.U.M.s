@@ -7,7 +7,7 @@
   --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --color-base: #0b0b0c;
+  --color-canvas: #0b0b0c;
   --color-tile: #17171a;
   --color-raised: #232328;
   --color-fg: #f5f5f7;
@@ -35,5 +35,5 @@ body,
 }
 
 body {
-  @apply bg-base font-sans text-fg tabular-nums antialiased;
+  @apply bg-canvas font-sans text-fg tabular-nums antialiased;
 }

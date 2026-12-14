@@ -44,17 +44,17 @@ interface LastLog {
   accountId: string
 }
 
-const pillLinkClass =
-  'inline-flex min-h-[44px] items-center rounded-full bg-mist px-4 text-sm font-medium text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink'
 
-const inputClass =
-  'min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const pillLinkClass = `inline-flex min-h-[44px] items-center rounded-full bg-tile px-4 text-sm font-medium text-fg transition-colors hover:bg-raised active:scale-[0.98] ${focusRing}`
 
-const primaryButtonClass =
-  'min-h-[44px] rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-ink/85 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const inputClass = `min-h-[44px] w-full rounded-xl border border-fg/10 bg-canvas px-3 text-base text-fg ${focusRing}`
 
-const secondaryButtonClass =
-  'min-h-[44px] rounded-full bg-mist px-5 text-sm font-semibold text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const primaryButtonClass = `min-h-[44px] rounded-full bg-pink px-6 text-sm font-medium text-canvas transition-colors hover:bg-pink/90 active:scale-[0.98] disabled:opacity-40 ${focusRing}`
+
+const secondaryButtonClass = `min-h-[44px] rounded-full bg-raised px-6 text-sm font-medium text-fg transition-colors hover:bg-fg/10 active:scale-[0.98] ${focusRing}`
+
+const labelClass = 'font-mono text-xs uppercase tracking-[0.08em] text-fg/60'
 
 function parseAmount(text: string): number | null {
   try {
@@ -170,15 +170,25 @@ export function HomeScreen() {
       </div>
 
       {/* Desktop: left column = balance, check-in, pinned jars. Mobile keeps today's order. */}
-      <div className="space-y-2 lg:col-start-1 lg:row-start-2 lg:space-y-3">
-        <p className="text-[15px] font-medium text-ink/50">Free to spend</p>
+      <div className="space-y-4 lg:col-start-1 lg:row-start-2 lg:space-y-4">
+        <p className={labelClass}>Free to spend</p>
         <div data-testid="free-to-spend">
-          <BigAmount centavos={free} size="xl" />
+          <BigAmount centavos={free} size="xl" className="text-[56px]! lg:text-[72px]!" />
         </div>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-ink/60 tabular-nums">
-          <span data-testid="total-balance">Total {formatPeso(total)}</span>
-          <span data-testid="spent-today">Spent today {formatPeso(spentToday)}</span>
-        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <div data-testid="total-balance" className="space-y-1 rounded-2xl bg-tile p-4">
+            <span className={`block ${labelClass}`}>Total</span>{' '}
+            <span className="block text-xl font-medium tabular-nums text-fg">
+              {formatPeso(total)}
+            </span>
+          </div>
+          <div data-testid="spent-today" className="space-y-1 rounded-2xl bg-tile p-4">
+            <span className={`block ${labelClass}`}>Spent today</span>{' '}
+            <span className="block text-xl font-medium tabular-nums text-fg">
+              {formatPeso(spentToday)}
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="lg:col-start-1 lg:row-start-4">
@@ -194,18 +204,14 @@ export function HomeScreen() {
         }
       >
         {checkinDue ? (
-          <div className="flex items-center justify-between gap-4 rounded-[24px] bg-plum p-5 text-white">
+          <div className="flex items-center justify-between gap-4 rounded-[20px] bg-tile p-4">
             <div>
-              <p className="text-base font-semibold tracking-tight">
-                Evening check-in · 60 seconds
-              </p>
-              <p className="text-sm font-medium text-white/70">
-                Catch what you missed and close the day.
-              </p>
+              <p className="text-base font-medium">Evening check-in · 60 seconds</p>
+              <p className="text-sm text-fg/60">Catch what you missed and close the day.</p>
             </div>
             <Link
               to="/checkin"
-              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-plum transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-pink px-6 text-sm font-medium text-canvas transition-colors hover:bg-pink/90 active:scale-[0.98] ${focusRing}`}
             >
               Start
             </Link>
@@ -213,7 +219,7 @@ export function HomeScreen() {
         ) : (
           <Link
             to="/checkin"
-            className={`${pillLinkClass} md:bg-white md:ring-1 md:ring-ink/10 md:hover:bg-white`}
+            className={pillLinkClass}
           >
             Check-in
           </Link>
@@ -235,9 +241,9 @@ export function HomeScreen() {
           <div
             role="group"
             aria-label="Update preset default"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-blush p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-raised p-4"
           >
-            <p className="text-sm font-semibold text-ink">
+            <p className="text-sm font-medium text-fg">
               Make {formatPeso(defaultOffer.amount)} the default for {defaultOffer.preset.name}?
             </p>
             <div className="flex gap-2">
@@ -313,14 +319,14 @@ function SettingsGearLink() {
     <Link
       to="/settings"
       aria-label="Open settings"
-      className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:hidden"
+      className={`flex h-11 w-11 items-center justify-center rounded-full bg-tile text-fg transition-colors hover:bg-raised active:scale-[0.98] ${focusRing} md:hidden`}
     >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={2}
+        strokeWidth={1.5}
         strokeLinecap="round"
         strokeLinejoin="round"
         className="h-5 w-5"
@@ -347,17 +353,17 @@ function LogEditor({ log, accounts, onCancel, onSave }: LogEditorProps) {
   return (
     <form
       aria-label={`Edit ${log.preset.name} entry`}
-      className="space-y-3 rounded-[24px] bg-mist p-4"
+      className="space-y-3 rounded-[20px] bg-tile p-4"
       onSubmit={(event) => {
         event.preventDefault()
         if (amount !== null) void onSave(amount, accountId)
       }}
     >
-      <p className="text-sm font-semibold text-ink">
+      <p className="text-sm font-medium text-fg">
         Edit {log.preset.emoji} {log.preset.name}
       </p>
       <label className="block space-y-1">
-        <span className="text-xs font-medium text-ink/60">Amount (₱)</span>
+        <span className="text-xs font-medium text-fg/60">Amount (₱)</span>
         <input
           inputMode="decimal"
           value={amountText}
@@ -366,12 +372,12 @@ function LogEditor({ log, accounts, onCancel, onSave }: LogEditorProps) {
         />
       </label>
       {amount === null ? (
-        <p role="alert" className="text-xs font-medium text-ink">
+        <p role="alert" className="text-xs font-medium text-fg">
           Enter an amount above ₱0.
         </p>
       ) : null}
       <label className="block space-y-1">
-        <span className="text-xs font-medium text-ink/60">Account</span>
+        <span className="text-xs font-medium text-fg/60">Account</span>
         <select
           value={accountId}
           onChange={(event) => setAccountId(event.target.value)}
@@ -441,7 +447,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
     >
       <div className="grid grid-cols-[5rem_1fr] gap-3">
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-ink/60">Emoji</span>
+          <span className="text-xs font-medium text-fg/60">Emoji</span>
           <input
             value={emoji}
             onChange={(event) => setEmoji(event.target.value)}
@@ -449,7 +455,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-ink/60">Name</span>
+          <span className="text-xs font-medium text-fg/60">Name</span>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -458,7 +464,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
         </label>
       </div>
       <label className="block space-y-1">
-        <span className="text-xs font-medium text-ink/60">Amount (₱)</span>
+        <span className="text-xs font-medium text-fg/60">Amount (₱)</span>
         <input
           inputMode="decimal"
           value={amountText}
@@ -467,12 +473,12 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
         />
       </label>
       {!valid ? (
-        <p role="alert" className="text-xs font-medium text-ink">
+        <p role="alert" className="text-xs font-medium text-fg">
           Name, emoji and an amount above ₱0 are required.
         </p>
       ) : null}
       <label className="block space-y-1">
-        <span className="text-xs font-medium text-ink/60">Account</span>
+        <span className="text-xs font-medium text-fg/60">Account</span>
         <select
           value={accountId}
           onChange={(event) => setAccountId(event.target.value)}
@@ -486,7 +492,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
         </select>
       </label>
       <label className="block space-y-1">
-        <span className="text-xs font-medium text-ink/60">Category</span>
+        <span className="text-xs font-medium text-fg/60">Category</span>
         <select
           value={categoryId}
           onChange={(event) => setCategoryId(event.target.value)}

@@ -112,3 +112,8 @@
 2026-12-14 15:00 | T021 | claude-builder | assumption | ink bridged to fg; #111111 kept as --color-block-ink
 2026-12-14 15:00 | T021 | claude-builder | assumption | BigAmount whole part keeps text-ink class for accounts tests
 2026-12-14 15:02 | T021 | hub | pass | claude-builder (medium), hub fix plum bridge + 1 test, pnpm check 123/123, reviewer PASS, browser 375 ok
+2026-12-14 12:00 | T022 | claude-builder | assumption | Edit icon stays inline svg (no pencil in Icons.tsx, out of scope)
+2026-12-14 12:00 | T022 | claude-builder | assumption | PresetGrid `categories` prop kept but unused (want tint dropped)
+2026-12-14 12:00 | T022 | claude-builder | assumption | BigAmount 56/72px via important classes, component out of scope
+2026-12-14 12:00 | T022 | claude-builder | ready | pnpm check passes
+2026-12-14 15:06 | T022 | hub | pass | claude-builder (medium), reviewer FAIL on text-base/px-5 fixed by hub; token base renamed canvas; pnpm check 123/123; browser 375/1440 ok

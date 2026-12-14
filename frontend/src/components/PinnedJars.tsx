@@ -7,7 +7,7 @@ export interface PinnedJarsProps {
   entries: readonly Entry[]
 }
 
-/** Up to 3 pinned jars as plum cards with saved/target and a progress bar; renders nothing if none. */
+/** Up to 3 pinned jars as tile cards with saved/target and a progress bar; renders nothing if none. */
 export function PinnedJars({ jars, entries }: PinnedJarsProps) {
   const pinned = jars
     .filter((jar) => !jar.archived && jar.pinOrder !== null)
@@ -18,7 +18,7 @@ export function PinnedJars({ jars, entries }: PinnedJarsProps) {
 
   return (
     <section aria-label="Pinned jars" className="space-y-3">
-      <h2 className="text-[15px] font-medium text-ink/50">Pinned jars</h2>
+      <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">Pinned jars</h2>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {pinned.map((jar) => {
           const saved = jarSaved(jar, entries)
@@ -27,18 +27,18 @@ export function PinnedJars({ jars, entries }: PinnedJarsProps) {
           return (
             <li
               key={jar.id}
-              className="rounded-[28px] border border-white/10 bg-plum p-4 text-white"
+              className="rounded-[20px] bg-tile p-4 text-fg"
             >
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised text-lg"
                 >
                   {jar.emoji}
                 </span>
-                <p className="min-w-0 truncate text-lg font-semibold tracking-tight">{jar.name}</p>
+                <p className="min-w-0 truncate text-xl font-medium">{jar.name}</p>
               </div>
-              <p className="mt-3 text-sm font-medium tabular-nums text-white/80">
+              <p className="mt-3 font-mono text-sm tabular-nums text-fg/60">
                 {formatPeso(saved)} / {formatPeso(jar.target)}
               </p>
               <div
@@ -47,7 +47,7 @@ export function PinnedJars({ jars, entries }: PinnedJarsProps) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(percent)}
-                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15"
+                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-raised"
               >
                 <div className="h-full rounded-full bg-pink" style={{ width: `${percent}%` }} />
               </div>

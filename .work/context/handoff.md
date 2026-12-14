@@ -23,3 +23,7 @@
 ## T021 dark theme foundation (2026-12-14)
 - Files: frontend/src/index.css (new tokens, fonts, temporary bridge white->tile, mist->raised, plum->block, blush->raised, ink->fg), BigAmount.tsx, ScreenHeader.tsx, package.json, pnpm-lock.yaml, README.md, src/app.test.tsx.
 - Visual check: Home and Jars at 375px.
+
+## T022 Home on the dark spec (2026-12-14)
+- Files: HomeScreen.tsx, PresetGrid.tsx, PinnedJars.tsx; index.css + ui-spec + CLAUDE.md (token `base` renamed `canvas`: `text-base` also set color).
+- Visual check: Home at 375px and 1440px.

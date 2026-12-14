@@ -7,13 +7,13 @@
 - Labels: `font-mono` 12px UPPERCASE, tracking +0.08em, `text-fg/60`. Numbers: `tabular-nums` everywhere; money hero = huge integer, centavos same size at 50% opacity (no pink cents).
 - Spacing (px, nothing else): 4, 8, 12, 16, 24, 32, 48, 64. Tile padding 16-24, tile gaps 12-16, section gaps 32-48. Screen padding 16 mobile, 32-48 desktop. Tap targets ≥ 44px.
 - Colors (token → role):
-  - `base` #0B0B0C page · `tile` #17171A cards/tiles · `raised` #232328 sheets, hover, selected.
+  - `canvas` #0B0B0C page (not `base`: it clashes with `text-base`) · `tile` #17171A cards/tiles · `raised` #232328 sheets, hover, selected.
   - `fg` #F5F5F7 text (secondary `fg/60`, muted `fg/40`) · `line` = `fg/10` hairlines.
   - `pink` #DF3EB8 — the only accent: + Add / main action, progress fills, one highlight per screen. Never small text, never gradient.
-  - `block` #E6E6E8 light-grey color block (ink text) for jars, with `pink` and `base`+hairline blocks.
+  - `block` #E6E6E8 light-grey color block (ink text) for jars, with `pink` and `canvas`+hairline blocks.
   - `ink` #111111 text on light blocks. Status dots: `ok` #3FB37F, `warn` #E0A33A, `bad` #E5484D (dot + text only).
   - Retired: `plum`, `blush`, `mist`, `white` backgrounds.
-- Shape: tiles `rounded-[20px]` (16 on small tiles), inputs/buttons 12px, chips and nav pills full. No shadows: depth = base → tile → raised. Tiles filled, no border; inputs, lists and dividers 1px `line`.
+- Shape: tiles `rounded-[20px]` (16 on small tiles), inputs/buttons 12px, chips and nav pills full. No shadows: depth = canvas → tile → raised. Tiles filled, no border; inputs, lists and dividers 1px `line`.
 - Icons: outline, 1.5px stroke, 20px (24 in nav) from `Icons.tsx`. Emoji only for user-picked jar/one-tap icons.
 - Geometric accent: max one per screen (diagonal stripes as on chart bars, a thin rule, or a circle/arc in a jar block).
 - Layout: dashboard tiles on all widths; exactly one hero per screen (Home: free to spend; Jars: total saved; Insights: month spent). Lists: 56px rows, label left, mono amount right, hairline dividers. Minimal text: labels + numbers, helper text behind a tap.
