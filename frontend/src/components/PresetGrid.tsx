@@ -89,7 +89,6 @@ export function PresetGrid({ presets, categories, onTap, onEdit, onCustom }: Pre
           onClick={onCustom}
           className="hidden min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:inline-flex"
         >
-          <PlusIcon className="h-4 w-4" />
           <span>+ Custom</span>
         </button>
       </div>
