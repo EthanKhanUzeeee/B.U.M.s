@@ -27,3 +27,7 @@
 ## T022 Home on the dark spec (2026-12-14)
 - Files: HomeScreen.tsx, PresetGrid.tsx, PinnedJars.tsx; index.css + ui-spec + CLAUDE.md (token `base` renamed `canvas`: `text-base` also set color).
 - Visual check: Home at 375px and 1440px.
+
+## T023 Jars color blocks + T024 Activity rows (2026-12-14)
+- Files: JarsScreen.tsx, StackCard.tsx, jars.test.tsx; ActivityScreen.tsx, PillBar.tsx, UndoBar.tsx, activity.test.tsx.
+- Visual check: Jars at 375px; Activity at 375px and 1440px.

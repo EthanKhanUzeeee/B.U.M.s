@@ -1,9 +1,8 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { CardStack } from '../components/CardStack'
+import { BigAmount } from '../components/BigAmount'
 import { JarEditor, type JarEditorValues } from '../components/JarEditor'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { Sheet } from '../components/Sheet'
-import { StackCard } from '../components/StackCard'
 import { UndoBar } from '../components/UndoBar'
 import { freeToSpend, jarSaved, totalBalance } from '../data/ledger'
 import { formatPeso, splitPeso, toCentavos } from '../data/money'
@@ -13,6 +12,43 @@ import { useAccounts, useEntries, useJars } from '../hooks/useLiveData'
 
 const PIN_SLOTS = [1, 2, 3] as const
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+const BUTTON_BASE =
+  'min-h-[44px] rounded-[12px] px-4 text-sm transition duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2'
+
+// Blocks cycle pink -> grey -> canvas; on pink the progress fill is ink, never pink-on-pink.
+const BLOCK_TONES = [
+  {
+    block: 'bg-pink text-fg',
+    muted: 'text-fg/70',
+    track: 'bg-block-ink/20',
+    fill: 'bg-block-ink',
+    primaryBtn: 'bg-fg text-block-ink hover:opacity-90',
+    softBtn: 'bg-block-ink/20 text-fg hover:bg-block-ink/30',
+    ghostBtn: 'text-fg hover:bg-block-ink/20',
+    focus: 'focus-visible:outline-fg',
+  },
+  {
+    block: 'bg-block text-block-ink',
+    muted: 'text-block-ink/60',
+    track: 'bg-block-ink/10',
+    fill: 'bg-pink',
+    primaryBtn: 'bg-block-ink text-fg hover:opacity-90',
+    softBtn: 'bg-block-ink/10 text-block-ink hover:bg-block-ink/20',
+    ghostBtn: 'text-block-ink hover:bg-block-ink/10',
+    focus: 'focus-visible:outline-pink',
+  },
+  {
+    block: 'border border-fg/10 bg-canvas text-fg',
+    muted: 'text-fg/60',
+    track: 'bg-fg/10',
+    fill: 'bg-pink',
+    primaryBtn: 'bg-fg text-block-ink hover:opacity-90',
+    softBtn: 'bg-raised text-fg hover:bg-fg/10',
+    ghostBtn: 'text-fg hover:bg-raised',
+    focus: 'focus-visible:outline-pink',
+  },
+] as const
 
 type JarMoveMode = 'add' | 'withdraw'
 
@@ -141,17 +177,20 @@ function JarMoveForm({ jar, mode, saved, onClose, onCompleted }: JarMoveFormProp
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div className="flex items-center justify-between rounded-2xl bg-mist px-4 py-3">
-        <span className="text-sm font-semibold text-ink">
+      <div className="flex items-center justify-between border-b border-fg/10 pb-3">
+        <span className="text-sm text-fg">
           {jar.emoji} {jar.name}
         </span>
-        <span className="text-sm font-medium text-ink/70 tabular-nums">
+        <span className="font-mono text-sm text-fg/60 tabular-nums">
           Saved {formatPeso(saved)} / {formatPeso(jar.target)}
         </span>
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="jar-move-amount" className="block text-xs font-medium text-ink/70">
+      <div className="space-y-2">
+        <label
+          htmlFor="jar-move-amount"
+          className="block font-mono text-xs uppercase tracking-[0.08em] text-fg/60"
+        >
           Amount (₱)
         </label>
         <input
@@ -161,13 +200,16 @@ function JarMoveForm({ jar, mode, saved, onClose, onCompleted }: JarMoveFormProp
           placeholder="0.00"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
-          className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-mist px-4 text-base text-ink tabular-nums placeholder:text-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="min-h-[44px] w-full rounded-[12px] border border-fg/10 bg-canvas px-4 text-base text-fg tabular-nums placeholder:text-fg/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
         />
       </div>
 
       {isWithdraw ? (
-        <div className="space-y-1.5">
-          <label htmlFor="jar-move-reason" className="block text-xs font-medium text-ink/70">
+        <div className="space-y-2">
+          <label
+            htmlFor="jar-move-reason"
+            className="block font-mono text-xs uppercase tracking-[0.08em] text-fg/60"
+          >
             Reason
           </label>
           <input
@@ -176,30 +218,31 @@ function JarMoveForm({ jar, mode, saved, onClose, onCompleted }: JarMoveFormProp
             placeholder="One-line reason for withdrawing"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-mist px-4 text-base text-ink placeholder:text-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="min-h-[44px] w-full rounded-[12px] border border-fg/10 bg-canvas px-4 text-base text-fg placeholder:text-fg/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
           />
         </div>
       ) : null}
 
       {error ? (
-        <p role="alert" className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum">
+        <p role="alert" className="flex items-center gap-2 text-sm text-fg">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-bad" />
           {error}
         </p>
       ) : null}
 
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex items-center gap-2 pt-2">
         <button
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="min-h-[44px] flex-1 rounded-full bg-mist px-4 text-sm font-semibold text-ink transition-colors hover:bg-ink/10 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="min-h-[44px] flex-1 rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="min-h-[44px] flex-1 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="min-h-[44px] flex-1 rounded-[12px] bg-pink px-4 text-sm text-fg transition duration-150 hover:opacity-90 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
         >
           {saving ? 'Saving...' : isWithdraw ? 'Withdraw' : 'Add to jar'}
         </button>
@@ -300,41 +343,55 @@ export function JarsScreen() {
 
   const moveJarSaved = jarMove ? jarSaved(jarMove.jar, entries) : 0
 
+  const totalSavedCentavos = activeJars.reduce((sum, jar) => sum + jarSaved(jar, entries), 0)
+
+  function openNewJar() {
+    setPinMessage(null)
+    setEditingJar(null)
+    setEditorOpen(true)
+  }
+
   return (
-    <section className="space-y-5">
-      <div className="space-y-2">
+    <section className="space-y-8">
+      <div className="space-y-4">
         <ScreenHeader
           label="Saving for"
           title="Jars"
           rightSlot={
             <button
               type="button"
-              onClick={() => {
-                setPinMessage(null)
-                setEditingJar(null)
-                setEditorOpen(true)
-              }}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              onClick={openNewJar}
+              className="inline-flex min-h-[44px] items-center rounded-[12px] bg-pink px-4 text-sm text-fg transition duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
             >
               + New jar
             </button>
           }
         />
 
-        <p data-testid="jars-summary" className="text-sm font-medium text-ink/70 tabular-nums">
+        <div className="space-y-2">
+          <p className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">Total saved</p>
+          <BigAmount
+            centavos={totalSavedCentavos}
+            size="xl"
+            className="text-[56px]! lg:text-[72px]!"
+          />
+        </div>
+
+        <p data-testid="jars-summary" className="text-sm text-fg/60 tabular-nums">
           Reserved {formatPeso(reservedCentavos)} · Free to spend {formatPeso(freeCentavos)}
         </p>
       </div>
 
       {pinMessage ? (
-        <p role="alert" className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum">
+        <p role="alert" className="flex items-center gap-2 text-sm text-fg">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-warn" />
           {pinMessage}
         </p>
       ) : null}
 
       {activeJars.length > 0 ? (
-        <CardStack className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 xl:grid-cols-3 lg:[&>*]:pb-0! lg:[&>*+*]:mt-0!">
-          {activeJars.map((jar) => {
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-4 xl:grid-cols-3">
+          {activeJars.map((jar, index) => {
             const saved = jarSaved(jar, entries)
             const reached = saved >= jar.target
             const progressPct =
@@ -345,38 +402,43 @@ export function JarsScreen() {
                   : 0
             const weeklyCentavos = suggestedWeeklyCentavos(jar.target, saved, jar.deadline)
             const isPinned = jar.pinOrder !== null
+            const tone = BLOCK_TONES[index % BLOCK_TONES.length]
 
             return (
               <article
                 key={jar.id}
                 data-testid={`jar-card-${jar.id}`}
-                className="overflow-hidden rounded-[28px] bg-plum text-white shadow-sm ring-1 ring-white/15"
+                className={`relative overflow-hidden rounded-[20px] p-6 ${tone.block}`}
               >
-                <StackCard
-                  tone="jar"
-                  icon={jar.emoji}
-                  label={isPinned ? `Pinned #${jar.pinOrder}` : 'Goal jar'}
-                  name={jar.name}
-                  amount={
-                    <span>
-                      <span>{formatPeso(saved)}</span>{' '}
-                      <span className="text-sm font-medium text-white/75">
-                        / {formatPeso(jar.target)}
-                      </span>
-                    </span>
-                  }
-                  className="border-none"
-                />
+                {index === 0 ? (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-0 h-16 w-16 bg-[repeating-linear-gradient(135deg,rgb(17_17_17/0.35)_0_4px,transparent_4px_8px)]"
+                  />
+                ) : null}
 
-                <div className="space-y-3 px-5 pb-5">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-white/80">
+                <div className="space-y-3">
+                  <p
+                    className={`truncate font-mono text-xs uppercase tracking-[0.08em] ${tone.muted}`}
+                  >
+                    {isPinned ? `Pinned #${jar.pinOrder} · ` : ''}
+                    <span aria-hidden="true">{jar.emoji} </span>
+                    <span>{jar.name}</span>
+                  </p>
+
+                  <p className="tabular-nums">
+                    <span className="text-[32px] font-bold leading-none tracking-[-0.03em]">
+                      {formatPeso(saved)}
+                    </span>{' '}
+                    <span className={`text-sm ${tone.muted}`}>/ {formatPeso(jar.target)}</span>
+                  </p>
+
+                  <div className="space-y-2">
+                    <div
+                      className={`flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.08em] ${tone.muted}`}
+                    >
                       <span>{progressPct}% saved</span>
-                      {reached ? (
-                        <span className="inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-plum">
-                          Reached
-                        </span>
-                      ) : null}
+                      {reached ? <span>Reached</span> : null}
                     </div>
                     <div
                       role="progressbar"
@@ -384,33 +446,33 @@ export function JarsScreen() {
                       aria-valuenow={progressPct}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      className="h-2.5 w-full overflow-hidden rounded-full bg-white/20"
+                      className={`h-2 w-full overflow-hidden rounded-full ${tone.track}`}
                     >
                       <div
-                        className="h-full rounded-full bg-pink transition-all"
+                        className={`h-full rounded-full transition-all duration-200 ease-out ${tone.fill}`}
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
                   </div>
 
                   {jar.deadline && weeklyCentavos !== null ? (
-                    <p className="text-xs font-medium text-white/85 tabular-nums">
+                    <p className={`text-xs tabular-nums ${tone.muted}`}>
                       Deadline {jar.deadline} · Suggested {formatWholePeso(weeklyCentavos)}/week
                     </p>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => setJarMove({ jar, mode: 'add' })}
-                      className="min-h-[44px] rounded-full bg-white px-4 text-sm font-semibold text-plum transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className={`${BUTTON_BASE} ${tone.primaryBtn} ${tone.focus}`}
                     >
                       Add
                     </button>
                     <button
                       type="button"
                       onClick={() => setJarMove({ jar, mode: 'withdraw' })}
-                      className="min-h-[44px] rounded-full bg-white/15 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className={`${BUTTON_BASE} ${tone.softBtn} ${tone.focus}`}
                     >
                       Withdraw
                     </button>
@@ -418,10 +480,8 @@ export function JarsScreen() {
                       type="button"
                       aria-pressed={isPinned}
                       onClick={() => handleTogglePin(jar)}
-                      className={`min-h-[44px] rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                        isPinned
-                          ? 'bg-white/25 text-white ring-1 ring-white/40'
-                          : 'bg-white/10 text-white/90 hover:bg-white/20'
+                      className={`${BUTTON_BASE} ${tone.softBtn} ${tone.focus} ${
+                        isPinned ? 'underline underline-offset-4' : ''
                       }`}
                     >
                       {isPinned ? 'Pinned' : 'Pin'}
@@ -433,7 +493,7 @@ export function JarsScreen() {
                         setEditingJar(jar)
                         setEditorOpen(true)
                       }}
-                      className="ml-auto min-h-[44px] rounded-full px-3 text-sm font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className={`${BUTTON_BASE} ml-auto px-3 ${tone.ghostBtn} ${tone.focus}`}
                     >
                       Edit
                     </button>
@@ -442,33 +502,33 @@ export function JarsScreen() {
               </article>
             )
           })}
-        </CardStack>
+        </div>
       ) : (
-        <div className="space-y-3 rounded-[28px] border border-ink/8 bg-mist p-5">
-          <p className="text-lg font-bold tracking-tight text-ink">No jars yet</p>
-          <p className="max-w-md text-sm text-ink/70">
+        <div className="flex flex-col items-start gap-4 rounded-[20px] bg-tile p-6">
+          <div aria-hidden="true" className="flex items-center gap-2">
+            <span className="h-12 w-12 rounded-full bg-block" />
+            <span className="h-12 w-12 rounded-[12px] border border-fg/10" />
+          </div>
+          <p className="max-w-md text-base text-fg/60">
             Jars set money aside for a goal. It stays in your accounts.
           </p>
+          <p className="text-xl font-medium text-fg">No jars yet</p>
           <button
             type="button"
-            onClick={() => {
-              setPinMessage(null)
-              setEditingJar(null)
-              setEditorOpen(true)
-            }}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            onClick={openNewJar}
+            className="inline-flex min-h-[44px] items-center rounded-[12px] bg-pink px-4 text-sm text-fg transition duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
           >
-            Create your first jar
+            Add jar
           </button>
         </div>
       )}
 
       {archivedJars.length > 0 ? (
-        <div className="space-y-3 pt-2">
+        <div className="space-y-3">
           <button
             type="button"
             onClick={() => setShowArchived((prev) => !prev)}
-            className="min-h-[44px] rounded-full bg-mist px-4 text-xs font-semibold text-ink/75 transition-colors hover:bg-blush hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="min-h-[44px] rounded-full bg-tile px-4 font-mono text-xs uppercase tracking-[0.08em] text-fg/60 transition duration-150 hover:bg-raised hover:text-fg active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
           >
             {showArchived
               ? `Hide archived (${archivedJars.length})`
@@ -476,24 +536,24 @@ export function JarsScreen() {
           </button>
 
           {showArchived ? (
-            <div className="space-y-2">
+            <div>
               {archivedJars.map((jar) => (
                 <div
                   key={jar.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-mist px-4 py-3"
+                  className="flex min-h-[56px] items-center justify-between gap-3 border-b border-fg/10 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-ink">
+                    <p className="truncate text-sm text-fg">
                       {jar.emoji} {jar.name}
                     </p>
-                    <p className="text-xs text-ink/60 tabular-nums">
+                    <p className="font-mono text-xs text-fg/60 tabular-nums">
                       Saved {formatPeso(jarSaved(jar, entries))} / {formatPeso(jar.target)}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleUnarchiveJar(jar)}
-                    className="min-h-[44px] shrink-0 rounded-full bg-white px-4 text-xs font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="min-h-[44px] shrink-0 rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
                   >
                     Unarchive
                   </button>

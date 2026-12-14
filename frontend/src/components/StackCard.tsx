@@ -21,9 +21,9 @@ const phpFormatter = new Intl.NumberFormat('en-PH', {
 })
 
 const toneClasses: Record<StackCardTone, string> = {
-  need: 'bg-mist even:bg-white border border-ink/6 text-ink',
-  want: 'bg-blush even:bg-pink/15 border border-ink/5 text-ink',
-  jar: 'bg-plum text-white border border-white/10',
+  need: 'bg-tile text-fg',
+  want: 'bg-raised text-fg',
+  jar: 'bg-block text-block-ink',
 }
 
 /** Large rounded card with a badge, label, title, and right-aligned amount. */
@@ -51,35 +51,37 @@ export function StackCard({
         {icon ? (
           <div
             className={`mb-3 flex h-10 w-10 items-center justify-center rounded-full text-lg ${
-              isJar ? 'bg-white/15 text-white' : 'bg-white text-ink shadow-xs ring-1 ring-ink/8'
+              isJar ? 'bg-block-ink/10 text-block-ink' : 'bg-raised text-fg'
             }`}
           >
             {icon}
           </div>
         ) : null}
         {label ? (
-          <p className={`text-xs font-medium ${isJar ? 'text-white/75' : 'text-ink/55'}`}>
+          <p
+            className={`font-mono text-xs uppercase tracking-[0.08em] ${isJar ? 'text-block-ink/60' : 'text-fg/60'}`}
+          >
             {label}
           </p>
         ) : null}
-        <p className="truncate text-[22px] font-semibold leading-snug tracking-tight">{name}</p>
+        <p className="truncate text-xl font-medium leading-snug">{name}</p>
       </div>
       {formattedAmount !== null ? (
-        <div className="shrink-0 self-end text-right text-xl font-semibold tracking-tight tabular-nums">
+        <div className="shrink-0 self-end text-right font-mono text-base tabular-nums">
           {formattedAmount}
         </div>
       ) : null}
     </div>
   )
 
-  const sharedClasses = `w-full rounded-[28px] p-5 text-left transition-transform ${toneClasses[tone]} ${className}`
+  const sharedClasses = `w-full rounded-[20px] p-4 text-left transition-transform ${toneClasses[tone]} ${className}`
 
   if (onClick) {
     return (
       <button
         type="button"
         onClick={onClick}
-        className={`${sharedClasses} min-h-[44px] cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
+        className={`${sharedClasses} min-h-[44px] cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink`}
       >
         {content}
       </button>

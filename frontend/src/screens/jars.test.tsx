@@ -54,7 +54,7 @@ describe('JarsScreen', () => {
     )
 
     const card = screen.getByTestId('jar-card-jar-trip')
-    expect(card).toHaveClass('bg-plum', 'text-white')
+    expect(card).toHaveClass('bg-pink', 'text-fg')
 
     // Add ₱1,200 to jar
     fireEvent.click(within(card).getByRole('button', { name: 'Add' }))
@@ -177,7 +177,9 @@ describe('JarsScreen', () => {
       expect((await db.jars.get('jar-1'))?.pinOrder).toBeNull()
     })
 
-    fireEvent.click(within(screen.getByTestId('jar-card-jar-4')).getByRole('button', { name: 'Pin' }))
+    fireEvent.click(
+      within(screen.getByTestId('jar-card-jar-4')).getByRole('button', { name: 'Pin' }),
+    )
 
     await waitFor(async () => {
       expect((await db.jars.get('jar-4'))?.pinOrder).toBe(1)
@@ -248,7 +250,7 @@ describe('JarsScreen', () => {
       screen.getByText('Jars set money aside for a goal. It stays in your accounts.'),
     ).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create your first jar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add jar' }))
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: 'New jar' })).toBeInTheDocument()

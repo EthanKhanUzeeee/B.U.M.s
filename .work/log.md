@@ -117,3 +117,10 @@
 2026-12-14 12:00 | T022 | claude-builder | assumption | BigAmount 56/72px via important classes, component out of scope
 2026-12-14 12:00 | T022 | claude-builder | ready | pnpm check passes
 2026-12-14 15:06 | T022 | hub | pass | claude-builder (medium), reviewer FAIL on text-base/px-5 fixed by hub; token base renamed canvas; pnpm check 123/123; browser 375/1440 ok
+2026-12-14 15:09 | T024 | claude-builder | ready | pnpm check: only unrelated jars.test.tsx:57 fails
+2026-12-14 15:09 | T024 | claude-builder | assumption | empty button keeps aria-label 'Log a transaction' for existing test
+2026-12-14 15:09 | T024 | claude-builder | assumption | UndoBar copy is set by callers, not changed here
+2026-12-14 15:09 | T023 | claude-builder | ready | jars blocks built; jars.test.tsx:57 asserts old bg-plum (out of scope)
+2026-12-14 15:09 | T023 | claude-builder | assumption | kept 'Create your first jar' label for existing test; text-fg for white, text-block-ink for ink
+2026-12-14 15:10 | T023 | hub | pass | claude-builder (medium), reviewer FAIL on label/format fixed by hub, pnpm check 123/123, browser 375 ok
+2026-12-14 15:10 | T024 | hub | pass | claude-builder (medium), reviewer PASS, hub test/label cleanup, pnpm check 123/123, browser 375/1440 ok

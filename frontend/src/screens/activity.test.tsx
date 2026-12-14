@@ -164,7 +164,7 @@ describe('ActivityScreen', () => {
     renderActivity()
 
     expect(await screen.findByText('No transactions yet')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Log a transaction' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add expense' }))
 
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent('/activity?add=expense'),

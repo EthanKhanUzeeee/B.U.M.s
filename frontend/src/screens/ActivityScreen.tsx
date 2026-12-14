@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { EntryForm } from '../components/AddSheet'
-import { CardStack } from '../components/CardStack'
 import {
   formatDayHeading,
   formForEntry,
@@ -11,7 +10,6 @@ import {
 import { ArrowDownLeftIcon, ArrowUpRightIcon, RepeatIcon, SlidersIcon } from '../components/Icons'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { Sheet } from '../components/Sheet'
-import { StackCard, type StackCardTone } from '../components/StackCard'
 import { liveEntries } from '../data/ledger'
 import { formatPeso } from '../data/money'
 import { voidEntry } from '../data/repo'
@@ -49,7 +47,6 @@ interface Lookups {
 }
 
 interface EntryView {
-  tone: StackCardTone
   icon: ReactNode
   name: string
   label: string
@@ -66,7 +63,6 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
     case 'expense': {
       const category = entry.categoryId ? lookups.categories.get(entry.categoryId) : undefined
       return {
-        tone: category?.kind === 'want' ? 'want' : 'need',
         icon: category ? (
           <span aria-hidden="true">{category.emoji}</span>
         ) : (
@@ -79,7 +75,6 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
     }
     case 'income':
       return {
-        tone: 'need',
         icon: <ArrowDownLeftIcon className="h-5 w-5" />,
         name: entry.note || 'Income',
         label: withTime(accountName(entry.accountId)),
@@ -88,7 +83,6 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
     case 'transfer': {
       const feeText = entry.fee > 0 ? ` · fee ${formatPeso(entry.fee)}` : ''
       return {
-        tone: 'need',
         icon: <RepeatIcon className="h-5 w-5" />,
         name: `${accountName(entry.accountId)} → ${accountName(entry.toAccountId)}`,
         label: withTime(`Transfer${feeText}`),
@@ -100,7 +94,6 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
       const jar = entry.jarId ? lookups.jars.get(entry.jarId) : undefined
       const adding = entry.type === 'jar_add'
       return {
-        tone: 'jar',
         icon: <span aria-hidden="true">{jar?.emoji ?? '🫙'}</span>,
         name: jar?.name ?? 'Jar',
         label: withTime(adding ? 'Added to jar' : `Withdrawn · ${entry.note}`),
@@ -110,7 +103,6 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
     case 'adjustment': {
       const delta = entry.delta ?? 0
       return {
-        tone: 'need',
         icon: <SlidersIcon className="h-5 w-5" />,
         name: 'Adjustment',
         label: withTime(accountName(entry.accountId)),
@@ -132,8 +124,8 @@ function Chip({ selected, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-[44px] shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-        selected ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-mist text-ink hover:bg-ink/8'
+      className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink ${
+        selected ? 'bg-raised text-fg' : 'bg-tile text-fg/60 hover:bg-raised hover:text-fg'
       }`}
     >
       {children}
@@ -153,7 +145,7 @@ function ChipRow<T extends string>({ label, value, options, onChange }: ChipRowP
     <div
       role="group"
       aria-label={label}
-      className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
     >
       <Chip selected={value === null} onClick={() => onChange(null)}>
         All
@@ -182,7 +174,7 @@ interface FilterBlockProps {
  * they line up in the toolbar and the label names the group.
  */
 function FilterBlock({ label, htmlFor, children }: FilterBlockProps) {
-  const labelClass = 'hidden text-xs font-semibold tracking-wide text-ink/50 uppercase lg:block'
+  const labelClass = 'hidden font-mono text-xs tracking-[0.08em] text-fg/60 uppercase lg:block'
   return (
     <div className="space-y-2 lg:min-w-0 lg:flex-1 lg:space-y-1.5">
       {htmlFor ? (
@@ -198,25 +190,32 @@ function FilterBlock({ label, htmlFor, children }: FilterBlockProps) {
 }
 
 const primaryActionClass =
-  'min-h-[44px] rounded-full bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+  'min-h-[44px] rounded-xl bg-pink px-5 text-sm font-medium text-canvas transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink'
 
 const secondaryActionClass =
-  'min-h-[44px] rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+  'min-h-[44px] rounded-xl bg-raised px-5 text-sm font-medium text-fg transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink'
 
 interface EmptyStateProps {
   title: string
-  body: string
   action?: ReactNode
 }
 
-/** Empty ledger card: says why the list is empty and offers the next action. */
-function EmptyState({ title, body, action }: EmptyStateProps) {
+/** Empty ledger: a geometric graphic, one line and the next action. */
+function EmptyState({ title, action }: EmptyStateProps) {
   return (
-    <div className="space-y-4 rounded-[28px] border border-ink/8 bg-mist p-5 lg:bg-white">
-      <div className="space-y-1">
-        <p className="text-base font-semibold tracking-tight text-ink">{title}</p>
-        <p className="text-sm leading-relaxed text-ink/60">{body}</p>
-      </div>
+    <div className="flex flex-col items-center gap-4 py-12 text-center">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 64 64"
+        className="h-16 w-16 text-fg/40"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <circle cx="32" cy="32" r="24" />
+        <path d="M16 48 48 16" />
+      </svg>
+      <p className="text-base text-fg">{title}</p>
       {action}
     </div>
   )
@@ -305,7 +304,7 @@ export function ActivityScreen() {
     <section className="space-y-6">
       <ScreenHeader label="Everything" title="Activity" />
 
-      <div className="space-y-2 lg:flex lg:items-start lg:gap-6 lg:space-y-0 lg:rounded-[24px] lg:border lg:border-ink/8 lg:bg-white lg:p-4">
+      <div className="space-y-2 lg:flex lg:items-start lg:gap-6 lg:space-y-0 lg:rounded-[20px] lg:bg-tile lg:p-4">
         <FilterBlock label="Account">
           <ChipRow
             label="Filter by account"
@@ -330,7 +329,7 @@ export function ActivityScreen() {
             onChange={(event) =>
               setCategoryFilter(event.target.value === '' ? null : event.target.value)
             }
-            className="hidden min-h-[44px] w-full rounded-full border border-ink/10 bg-mist px-4 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:mt-0 lg:block"
+            className="hidden min-h-[44px] w-full rounded-full bg-raised px-4 text-sm font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink lg:mt-0 lg:block"
           >
             <option value="">All categories</option>
             {categoryOptions.map((option) => (
@@ -356,21 +355,19 @@ export function ActivityScreen() {
           allEntries.length === 0 ? (
             <EmptyState
               title="No transactions yet"
-              body="Log your first expense, income, or transfer to see it here."
               action={
                 <button
                   type="button"
                   onClick={() => navigate('?add=expense')}
                   className={primaryActionClass}
                 >
-                  Log a transaction
+                  Add expense
                 </button>
               }
             />
           ) : (
             <EmptyState
               title="No matching transactions"
-              body="Try another account, category, or type."
               action={
                 <button type="button" onClick={clearFilters} className={secondaryActionClass}>
                   Clear filters
@@ -380,26 +377,38 @@ export function ActivityScreen() {
           )
         ) : (
           groups.map(([dayKey, dayEntries]) => (
-            <div key={dayKey} className="space-y-3">
-              <h2 className="text-sm font-semibold tracking-tight text-ink/55">
+            <div key={dayKey} className="space-y-2">
+              <h2 className="font-mono text-xs tracking-[0.08em] text-fg/60 uppercase">
                 {formatDayHeading(dayKey)}
               </h2>
-              <CardStack>
+              <div className="border-t border-fg/10">
                 {dayEntries.map((entry) => {
                   const view = describeEntry(entry, lookups)
                   return (
-                    <StackCard
+                    <button
                       key={entry.id}
-                      tone={view.tone}
-                      icon={view.icon}
-                      label={view.label}
-                      name={view.name}
-                      amount={view.amount}
+                      type="button"
                       onClick={() => setSelected(entry)}
-                    />
+                      className="flex h-14 w-full cursor-pointer items-center gap-3 border-b border-fg/10 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-raised active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+                    >
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center text-xl text-fg/60">
+                        {view.icon}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-base leading-5 font-medium text-fg">
+                          {view.name}
+                        </span>
+                        <span className="block truncate font-mono text-xs tracking-[0.08em] text-fg/60 uppercase">
+                          {view.label}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right font-mono text-base text-fg tabular-nums">
+                        {view.amount}
+                      </span>
+                    </button>
                   )
                 })}
-              </CardStack>
+              </div>
             </div>
           ))
         )}
@@ -419,26 +428,26 @@ export function ActivityScreen() {
               onSaved={closeEntrySheet}
             />
             {confirmingDelete ? (
-              <div className="space-y-3 rounded-2xl bg-mist p-4">
-                <p className="text-sm font-medium text-ink">Delete this entry?</p>
+              <div className="space-y-3 rounded-2xl bg-raised p-4">
+                <p className="text-sm font-medium text-fg">Delete this entry?</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(false)}
-                    className="min-h-[44px] rounded-full border border-ink/15 bg-white text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="min-h-[44px] rounded-xl bg-tile text-sm font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleDelete}
-                    className="min-h-[44px] rounded-full bg-plum text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="min-h-[44px] rounded-xl bg-bad text-sm font-medium text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
                   >
                     Confirm delete
                   </button>
                 </div>
                 {deleteError ? (
-                  <p role="alert" className="text-xs font-medium text-plum">
+                  <p role="alert" className="text-xs font-medium text-bad">
                     {deleteError}
                   </p>
                 ) : null}
@@ -447,7 +456,7 @@ export function ActivityScreen() {
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className="min-h-[44px] w-full rounded-full text-sm font-semibold text-plum hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="min-h-[44px] w-full rounded-full text-sm font-medium text-bad hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
               >
                 Delete entry
               </button>
