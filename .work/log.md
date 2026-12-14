@@ -124,3 +124,7 @@
 2026-12-14 15:09 | T023 | claude-builder | assumption | kept 'Create your first jar' label for existing test; text-fg for white, text-block-ink for ink
 2026-12-14 15:10 | T023 | hub | pass | claude-builder (medium), reviewer FAIL on label/format fixed by hub, pnpm check 123/123, browser 375 ok
 2026-12-14 15:10 | T024 | hub | pass | claude-builder (medium), reviewer PASS, hub test/label cleanup, pnpm check 123/123, browser 375/1440 ok
+2026-12-14 12:00 | T025 | claude-builder | ready | Home dashboard at lg, sidebar dark spec
+2026-12-14 12:00 | T025 | claude-builder | assumption | Kept '+ Add' label and text-ink on active nav because existing tests assert them
+2026-12-14 12:00 | T025 | claude-builder | assumption | Hero on its own row at lg, shares row with stats only at xl
+2026-12-14 15:15 | T025 | hub | pass | claude-builder (medium), reviewer PASS, hub nav color + test, pnpm check 123/123, browser 1440/1024/375 ok

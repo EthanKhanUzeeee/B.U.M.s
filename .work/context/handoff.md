@@ -31,3 +31,8 @@
 ## T023 Jars color blocks + T024 Activity rows (2026-12-14)
 - Files: JarsScreen.tsx, StackCard.tsx, jars.test.tsx; ActivityScreen.tsx, PillBar.tsx, UndoBar.tsx, activity.test.tsx.
 - Visual check: Jars at 375px; Activity at 375px and 1440px.
+
+## T025 desktop Home dashboard (2026-12-14)
+- Files: HomeScreen.tsx, AppLayout.tsx, app-layout.test.tsx, design/desktop-layout.md.
+- Visual check: Home at 1440px and 1024px.
+- Still on the temporary color bridge (old names): Insights, Accounts, AccountDetail, Settings, Setup, CheckIn, AddSheet + forms, JarEditor, TradeoffCard, Sheet. Next round: move them to the new tokens, then delete the bridge and restore ink #111111.

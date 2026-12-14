@@ -7,10 +7,10 @@ import { ScreenHeader } from '../components/ScreenHeader'
 import { Sheet } from '../components/Sheet'
 import { UndoBar } from '../components/UndoBar'
 import { db } from '../data/db'
-import { freeToSpend, spendingBetween, totalBalance } from '../data/ledger'
+import { freeToSpend, jarSaved, liveEntries, spendingBetween, totalBalance } from '../data/ledger'
 import { formatPeso, toCentavos } from '../data/money'
 import { addEntry, editEntry, toLocalIso, upsert, voidEntry } from '../data/repo'
-import type { Account, Category, Preset } from '../data/types'
+import type { Account, Category, Entry, Preset } from '../data/types'
 import { isCheckinDue } from '../features/checkin'
 import {
   useAccounts,
@@ -44,7 +44,8 @@ interface LastLog {
   accountId: string
 }
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink'
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink'
 
 const pillLinkClass = `inline-flex min-h-[44px] items-center rounded-full bg-tile px-4 text-sm font-medium text-fg transition-colors hover:bg-raised active:scale-[0.98] ${focusRing}`
 
@@ -55,6 +56,85 @@ const primaryButtonClass = `min-h-[44px] rounded-full bg-pink px-6 text-sm font-
 const secondaryButtonClass = `min-h-[44px] rounded-full bg-raised px-6 text-sm font-medium text-fg transition-colors hover:bg-fg/10 active:scale-[0.98] ${focusRing}`
 
 const labelClass = 'font-mono text-xs uppercase tracking-[0.08em] text-fg/60'
+
+const statTileClass = 'space-y-1 rounded-2xl bg-tile p-4 lg:rounded-[20px] lg:p-6'
+
+// Diagonal stripes are the one geometric accent on Home (chart bars only).
+const STRIPES_ON_RAISED =
+  'repeating-linear-gradient(135deg, rgb(245 245 247 / 0.14) 0 4px, transparent 4px 8px)'
+const STRIPES_ON_PINK =
+  'repeating-linear-gradient(135deg, rgb(11 11 12 / 0.25) 0 4px, transparent 4px 8px)'
+
+interface WeekDay {
+  key: string
+  label: string
+  amount: number
+  isToday: boolean
+}
+
+/** Spending per local day for the 7 days ending today, oldest first. */
+function lastSevenDays(now: Date, entries: readonly Entry[]): WeekDay[] {
+  const days: WeekDay[] = []
+  for (let back = 6; back >= 0; back--) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back)
+    const key = toLocalIso(date).slice(0, 10)
+    days.push({
+      key,
+      label: date.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(),
+      amount: spendingBetween(entries, key, key),
+      isToday: back === 0,
+    })
+  }
+  return days
+}
+
+interface RecentRow {
+  id: string
+  name: string
+  label: string
+  amount: string
+}
+
+const TYPE_NAMES: Record<Entry['type'], string> = {
+  expense: 'Expense',
+  income: 'Income',
+  transfer: 'Transfer',
+  adjustment: 'Adjustment',
+  jar_add: 'Jar deposit',
+  jar_withdraw: 'Jar withdrawal',
+}
+
+/** Last 5 live entries, newest first, in the Activity row shape. */
+function recentRows(
+  entries: readonly Entry[],
+  categories: readonly Category[],
+  accounts: readonly Account[],
+): RecentRow[] {
+  return liveEntries(entries)
+    .slice()
+    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+    .slice(0, 5)
+    .map((entry) => {
+      const category = categories.find((item) => item.id === entry.categoryId)
+      const account = accounts.find((item) => item.id === entry.accountId)
+      const day = new Date(entry.occurredAt)
+        .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        .toUpperCase()
+      let amount = formatPeso(entry.amount)
+      if (entry.type === 'expense') amount = `-${amount}`
+      else if (entry.type === 'income') amount = `+${amount}`
+      else if (entry.type === 'adjustment') {
+        const delta = entry.delta ?? 0
+        amount = `${delta < 0 ? '-' : '+'}${formatPeso(Math.abs(delta))}`
+      }
+      return {
+        id: entry.id,
+        name: entry.type === 'expense' && category ? category.name : TYPE_NAMES[entry.type],
+        label: account ? `${day} · ${account.name}` : day,
+        amount,
+      }
+    })
+}
 
 function parseAmount(text: string): number | null {
   try {
@@ -94,6 +174,13 @@ export function HomeScreen() {
   const spentToday = spendingBetween(entries, today, today)
   const activeAccounts = accounts.filter((account) => !account.archived)
   const checkinDue = isCheckinDue(now, settings)
+  const savedInJars = jars
+    .filter((jar) => !jar.archived)
+    .reduce((sum, jar) => sum + jarSaved(jar, entries), 0)
+  const hasPinned = jars.some((jar) => !jar.archived && jar.pinOrder !== null)
+  const week = lastSevenDays(now, entries)
+  const weekMax = Math.max(1, ...week.map((day) => day.amount))
+  const recent = recentRows(entries, categories, accounts)
 
   async function handlePresetTap(preset: Preset) {
     const entry = await addEntry({
@@ -164,44 +251,86 @@ export function HomeScreen() {
   }
 
   return (
-    <section className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
-      <div className="lg:col-span-2">
+    <section className="space-y-8 lg:grid lg:grid-cols-3 lg:items-start lg:gap-4 lg:space-y-0 xl:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="lg:col-span-full">
         <ScreenHeader title="Home" rightSlot={<SettingsGearLink />} />
       </div>
 
-      {/* Desktop: left column = balance, check-in, pinned jars. Mobile keeps today's order. */}
-      <div className="space-y-4 lg:col-start-1 lg:row-start-2 lg:space-y-4">
-        <p className={labelClass}>Free to spend</p>
-        <div data-testid="free-to-spend">
-          <BigAmount centavos={free} size="xl" className="text-[56px]! lg:text-[72px]!" />
+      {/* From lg the wrappers dissolve (`contents`) so each tile is a grid item; mobile keeps its order. */}
+      <div className="space-y-4 lg:contents">
+        <div className="space-y-4 lg:col-span-3 lg:space-y-3 lg:rounded-[20px] lg:bg-tile lg:p-6 xl:col-span-1">
+          <p className={labelClass}>Free to spend</p>
+          <div data-testid="free-to-spend">
+            <BigAmount
+              centavos={free}
+              size="xl"
+              className="text-[56px]! lg:text-[72px]! xl:text-[56px]!"
+            />
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div data-testid="total-balance" className="space-y-1 rounded-2xl bg-tile p-4">
+        <div className="grid grid-cols-2 gap-3 lg:contents">
+          <div data-testid="total-balance" className={statTileClass}>
             <span className={`block ${labelClass}`}>Total</span>{' '}
             <span className="block text-xl font-medium tabular-nums text-fg">
               {formatPeso(total)}
             </span>
           </div>
-          <div data-testid="spent-today" className="space-y-1 rounded-2xl bg-tile p-4">
+          <div data-testid="spent-today" className={statTileClass}>
             <span className={`block ${labelClass}`}>Spent today</span>{' '}
             <span className="block text-xl font-medium tabular-nums text-fg">
               {formatPeso(spentToday)}
             </span>
           </div>
+          <div data-testid="saved-in-jars" className={`hidden lg:block ${statTileClass}`}>
+            <span className={`block ${labelClass}`}>Saved in jars</span>{' '}
+            <span className="block text-xl font-medium tabular-nums text-fg">
+              {formatPeso(savedInJars)}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="lg:col-start-1 lg:row-start-4">
+      <div
+        data-testid="week-chart"
+        className={`hidden space-y-4 rounded-[20px] bg-tile p-6 lg:block xl:col-span-2 ${
+          hasPinned ? 'lg:col-span-2' : 'lg:col-span-3'
+        }`}
+      >
+        <p className={labelClass}>Last 7 days</p>
+        <div className="flex h-40 items-end gap-3">
+          {week.map((day) => (
+            <div
+              key={day.key}
+              role="img"
+              aria-label={`${day.label} spent ${formatPeso(day.amount)}`}
+              className="flex h-full flex-1 flex-col justify-end gap-2"
+            >
+              <div
+                className={`w-full rounded-t-lg ${day.isToday ? 'bg-pink' : 'bg-raised'}`}
+                style={{
+                  height: `${Math.max(4, (day.amount / weekMax) * 100)}%`,
+                  backgroundImage: day.isToday ? STRIPES_ON_PINK : STRIPES_ON_RAISED,
+                }}
+              />
+              <span className={`text-center ${labelClass}`}>{day.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div
+        className={
+          hasPinned
+            ? 'lg:col-span-1 lg:rounded-[20px] lg:bg-tile lg:p-6 xl:col-span-2 lg:[&_h2]:mb-1 lg:[&_li]:bg-raised lg:[&_ul]:grid-cols-1'
+            : ''
+        }
+      >
         <PinnedJars jars={jars} entries={entries} />
       </div>
 
       <div
         data-slot="checkin-card"
-        className={
-          checkinDue
-            ? 'lg:col-start-1 lg:row-start-3'
-            : 'hidden lg:col-start-1 lg:row-start-3 md:block'
-        }
+        className={checkinDue ? 'lg:col-span-full' : 'hidden md:block lg:col-span-full'}
       >
         {checkinDue ? (
           <div className="flex items-center justify-between gap-4 rounded-[20px] bg-tile p-4">
@@ -217,16 +346,49 @@ export function HomeScreen() {
             </Link>
           </div>
         ) : (
-          <Link
-            to="/checkin"
-            className={pillLinkClass}
-          >
+          <Link to="/checkin" className={pillLinkClass}>
             Check-in
           </Link>
         )}
       </div>
 
-      <div className="space-y-8 lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:space-y-6">
+      <div
+        data-testid="recent-activity"
+        className="hidden space-y-3 rounded-[20px] bg-tile p-6 lg:col-span-3 lg:block xl:col-span-2"
+      >
+        <div className="flex items-center justify-between">
+          <p className={labelClass}>Recent activity</p>
+          <Link
+            to="/activity"
+            className={`inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[0.08em] text-fg hover:text-fg/60 ${focusRing}`}
+          >
+            View all
+          </Link>
+        </div>
+        {recent.length === 0 ? (
+          <p className="text-sm text-fg/60">No entries yet.</p>
+        ) : (
+          <ul className="border-t border-fg/10">
+            {recent.map((row) => (
+              <li key={row.id} className="flex h-14 items-center gap-3 border-b border-fg/10">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-base leading-5 font-medium text-fg">
+                    {row.name}
+                  </span>
+                  <span className="block truncate font-mono text-xs uppercase tracking-[0.08em] text-fg/60">
+                    {row.label}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right font-mono text-base tabular-nums text-fg">
+                  {row.amount}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="space-y-8 lg:col-span-3 lg:space-y-6 xl:col-span-2">
         {editingLog && lastLog ? (
           <LogEditor
             key={lastLog.entryId}

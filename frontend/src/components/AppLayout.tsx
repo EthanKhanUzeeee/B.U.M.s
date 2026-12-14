@@ -23,16 +23,16 @@ const HIDDEN_NAV_PATHS = new Set(['/setup', '/checkin'])
  * override the mobile layout so a single `<nav>` serves both breakpoints.
  */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:min-h-[44px] md:flex-row md:justify-start md:gap-3 md:rounded-full md:px-4 md:py-2.5 md:text-sm ${
+  `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink md:min-h-[44px] md:flex-row md:justify-start md:gap-3 md:rounded-full md:px-4 md:py-2.5 md:text-sm ${
     isActive
-      ? 'text-ink md:bg-ink md:text-white'
-      : 'text-ink/40 hover:text-ink/70 md:text-ink/60 md:hover:bg-mist md:hover:text-ink'
+      ? 'text-fg md:bg-raised'
+      : 'text-fg/40 hover:text-fg/60 md:text-fg/60 md:hover:bg-raised md:hover:text-fg'
   }`
 
 /** Sidebar-only destinations; hidden on mobile so the bottom bar keeps its 5 slots. */
 const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `hidden md:flex md:min-h-[44px] md:items-center md:gap-3 md:rounded-full md:px-4 md:py-2.5 md:text-sm md:font-medium md:transition-colors md:focus-visible:outline-2 md:focus-visible:outline-offset-2 md:focus-visible:outline-ink ${
-    isActive ? 'md:bg-ink md:text-white' : 'md:text-ink/60 md:hover:bg-mist md:hover:text-ink'
+  `hidden md:flex md:min-h-[44px] md:items-center md:gap-3 md:rounded-full md:px-4 md:py-2.5 md:text-sm md:font-medium md:transition-colors md:focus-visible:outline-2 md:focus-visible:outline-offset-2 md:focus-visible:outline-pink ${
+    isActive ? 'md:bg-raised md:text-fg' : 'md:text-fg/60 md:hover:bg-raised md:hover:text-fg'
   }`
 
 /**
@@ -46,10 +46,10 @@ export function AppLayout({ children }: AppLayoutProps) {
   const hideNav = HIDDEN_NAV_PATHS.has(pathname)
 
   return (
-    <div className="min-h-dvh w-full bg-mist">
+    <div className="min-h-dvh w-full bg-canvas">
       <div
-        className={`relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-white sm:shadow-xs ${
-          hideNav ? '' : 'md:max-w-none md:bg-transparent md:shadow-none md:pl-[248px]'
+        className={`relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-canvas ${
+          hideNav ? '' : 'md:max-w-none md:pl-[248px]'
         }`}
       >
         {!hideNav ? (
@@ -71,10 +71,10 @@ export function AppLayout({ children }: AppLayoutProps) {
         {!hideNav ? (
           <nav
             aria-label="Primary navigation"
-            className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-ink/8 bg-white/95 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:top-0 md:bottom-0 md:left-0 md:h-dvh md:w-[248px] md:max-w-[248px] md:translate-x-0 md:flex md:flex-col md:gap-1 md:border-t-0 md:border-r md:border-ink/8 md:overflow-y-auto md:bg-white md:px-4 md:pt-8 md:pb-6 md:backdrop-blur-none"
+            className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-fg/10 bg-canvas/95 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:top-0 md:bottom-0 md:left-0 md:h-dvh md:w-[248px] md:max-w-[248px] md:translate-x-0 md:flex md:flex-col md:gap-1 md:border-t-0 md:border-r md:border-fg/10 md:overflow-y-auto md:bg-canvas md:px-4 md:pt-8 md:pb-6 md:backdrop-blur-none"
           >
             <div className="mb-6 hidden px-3 md:block" aria-hidden="true">
-              <span className="text-2xl font-extrabold tracking-tight text-ink">BUMs</span>
+              <span className="text-[32px] font-bold tracking-[-0.03em] text-fg">BUMs</span>
             </div>
 
             <div className="grid grid-cols-5 items-end md:flex md:flex-col md:items-stretch md:gap-1">
@@ -93,7 +93,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   type="button"
                   aria-label="Add entry"
                   onClick={() => setSheetOpen(true)}
-                  className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-pink text-white shadow-lg shadow-pink/30 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-pink text-canvas transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
                 >
                   <PlusIcon className="h-6 w-6" />
                 </button>
@@ -109,12 +109,18 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <span>Insights</span>
               </NavLink>
 
-              <NavLink to="/accounts" className={({ isActive }) => `${sidebarLinkClass({ isActive })}`}>
+              <NavLink
+                to="/accounts"
+                className={({ isActive }) => `${sidebarLinkClass({ isActive })}`}
+              >
                 <GridIcon className="h-5 w-5" />
                 <span>Accounts</span>
               </NavLink>
 
-              <NavLink to="/settings" className={({ isActive }) => `${sidebarLinkClass({ isActive })}`}>
+              <NavLink
+                to="/settings"
+                className={({ isActive }) => `${sidebarLinkClass({ isActive })}`}
+              >
                 <SlidersIcon className="h-5 w-5" />
                 <span>Settings</span>
               </NavLink>
@@ -123,7 +129,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <button
                   type="button"
                   onClick={() => setSheetOpen(true)}
-                  className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-pink px-5 text-base font-semibold text-white shadow-lg shadow-pink/30 transition-transform active:scale-[0.99] hover:bg-pink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-pink px-5 text-base font-medium text-canvas transition-transform active:scale-[0.98] hover:bg-pink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
                 >
                   + Add
                 </button>
@@ -132,7 +138,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             <div className="hidden md:mt-auto md:flex md:items-center md:gap-2 md:px-3 md:pt-4">
               <SyncStatusDot />
-              <span className="text-xs font-medium text-ink/40">Sync</span>
+              <span className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">Sync</span>
             </div>
           </nav>
         ) : null}

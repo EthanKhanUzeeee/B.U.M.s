@@ -1,27 +1,31 @@
-# Desktop layout (owner-approved 2026-12-14): "Sidebar + columns"
+# Desktop layout (dark spec, updated T025)
 
-Applies at Tailwind `lg` (≥1024px). Below `lg` the current mobile layout stays exactly as is.
-Style reference stays `reference-bankease.webp` (huge tight headings, big rounded cards, black pill buttons, palette tokens).
+Applies from Tailwind `md` (sidebar) and `lg` (>=1024px, dashboards). Below `lg` Home keeps the mobile layout.
+Style: `ui-spec.md` (dark tiles, labels + numbers, 1px hairlines, one pink accent). Reference: `ref-1.png`.
 
+## Shell (md and up)
+- Sidebar 248px, fixed, `bg-canvas`, 1px `fg/10` right hairline. Wordmark "BUMs" 32px bold.
+- Nav: Home, Activity, Jars, Insights, Accounts, Settings. Active = `raised` pill with `fg` text; inactive `fg/60`, hover `raised`.
+- "+ Add" is the one pink button; sync status sits at the bottom.
+- Content max 1120px, 40px side padding. Add sheet is a centered dialog.
+
+## Home dashboard (lg and up)
 ```
-┌────────┬──────────────────────────────┐
-│ BUMs   │ Free to spend                │
-│        │ ₱1,380.00                    │
-│ Home   ├──────────────┬───────────────┤
-│Activity│ Pinned jars  │ One-tap       │
-│ Jars   │ [Laptop ███] │ ☕ 🚌 🍱 🧋    │
-│Insights│              │ Spent today   │
-│        │              │ Check-in card │
-│ [+ Add]│              │               │
-│Settings│              │               │
-└────────┴──────────────┴───────────────┘
+lg (3 cols)                      xl (2fr 1fr 1fr 1fr)
+[ Free to spend (hero, 72px) ]   [ Free (56) ][ Total ][ Spent today ][ Saved in jars ]
+[ Total ][ Spent today ][ Saved ]
+[ 7-day chart (2) ][ Jars (1) ]  [ 7-day chart (2) ][ Pinned jars (2) ]
+[ Check-in ]                     [ Check-in ]
+[ Recent activity ]              [ Recent activity (2) ][ One-tap presets (2) ]
+[ One-tap presets ]
 ```
+- Stat tiles: mono label + one number each. Saved in jars = sum of non-archived jar balances.
+- Chart: last 7 local days of spending, diagonal-striped bars on `raised`; today's bar is pink (the screen's one highlight).
+- Pinned jars: reuses `PinnedJars` in a single column; no tile shown when nothing is pinned (chart then spans the row).
+- Recent activity: last 5 live entries, 56px rows, hairline dividers, mono amount right, "View all" links to Activity.
+- Wrappers use `lg:contents` so mobile DOM order and test ids are unchanged; chart, recent activity and the saved tile are `hidden lg:block`.
 
-- Sidebar ~248px, fixed, white with a mist right border; wordmark "BUMs" big and bold; nav items Home, Activity, Jars, Insights, Accounts, Settings (active: ink pill with white text; inactive ink/60, hover mist); a big pink "+ Add" button; sync status at the bottom.
-- Content area: mist page background, content max width ~1120px with generous padding (~40px); screen headers keep the huge tight style.
-- The add sheet becomes a centered dialog (max ~520px, rounded 32px) instead of a bottom sheet.
-
-## Breakpoints (owner decision 2026-12-14)
-- `md` (≥768px): desktop shell — sidebar instead of bottom bar, add sheet as centered dialog, Home shortcut row hidden (sidebar has Accounts/Settings), "+ Custom" in the One-tap header, desktop Setup layout. Reason: Windows scaling/zoom and half-screen windows put laptops under 1024 CSS px.
-- `lg` (≥1024px): multi-column screen layouts (Home 2 columns, Activity toolbar, Insights 2 columns, grids). Between 768 and 1023 screens are one wide column beside the sidebar.
-- `xl` (≥1280px): 3-column grids, unchanged.
+## Breakpoints
+- `md` (>=768px): sidebar, centered add dialog, Home shortcut row hidden.
+- `lg` (>=1024px): multi-column screens (Home dashboard, Activity toolbar, Insights, grids).
+- `xl` (>=1280px): 3+ column grids.

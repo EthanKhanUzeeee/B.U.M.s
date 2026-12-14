@@ -48,8 +48,8 @@ describe('AppLayout navigation shell', () => {
 
     const nav = within(screen.getByRole('navigation', { name: 'Primary navigation' }))
 
-    expect(nav.getByRole('link', { name: 'Jars' })).toHaveClass('text-ink')
-    expect(nav.getByRole('link', { name: 'Home' })).not.toHaveClass('text-ink')
+    expect(nav.getByRole('link', { name: 'Jars' })).toHaveClass('text-fg')
+    expect(nav.getByRole('link', { name: 'Home' })).not.toHaveClass('text-fg')
   })
 
   test('the sidebar "+ Add" button opens the quick-add dialog', async () => {
