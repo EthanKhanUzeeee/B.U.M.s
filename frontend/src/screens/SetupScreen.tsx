@@ -8,11 +8,7 @@ import { upsert } from '../data/repo'
 import { createDefaultSettings, starterCategories, starterPresets } from '../data/seed'
 import type { AccountKind, CategoryKind } from '../data/types'
 import { useSettingsStatus } from '../hooks/useLiveData'
-import {
-  ACCOUNT_EMOJI_CHOICES,
-  ACCOUNT_KIND_OPTIONS,
-  parsePesoInput,
-} from './accounts-helpers'
+import { ACCOUNT_EMOJI_CHOICES, ACCOUNT_KIND_OPTIONS, parsePesoInput } from './accounts-helpers'
 
 export interface RequireSetupProps {
   children?: ReactNode
@@ -166,9 +162,7 @@ export function SetupScreen() {
       const fallbackTempId = filtered[0]?.tempId ?? ''
       setPresetsDraft((presets) =>
         presets.map((preset) =>
-          preset.accountTempId === tempId
-            ? { ...preset, accountTempId: fallbackTempId }
-            : preset,
+          preset.accountTempId === tempId ? { ...preset, accountTempId: fallbackTempId } : preset,
         ),
       )
       return filtered
@@ -332,393 +326,393 @@ export function SetupScreen() {
   const stepWidth = step === 2 ? 'md:max-w-[880px]' : 'md:max-w-[480px]'
 
   return (
-    <section
-      className={`mx-auto w-full max-w-[480px] space-y-6 md:fixed md:inset-0 md:z-10 md:overflow-y-auto md:bg-mist md:px-10 md:py-12 ${stepWidth}`}
-    >
-      <ScreenHeader label={`Welcome · Step ${step} of 3`} title="Setup" />
+    <section className="md:fixed md:inset-0 md:z-10 md:overflow-y-auto md:bg-mist md:px-10 md:py-12">
+      <div
+        className={`mx-auto w-full max-w-[480px] space-y-6 md:rounded-[32px] md:bg-white md:p-8 ${stepWidth}`}
+      >
+        <ScreenHeader label={`Welcome · Step ${step} of 3`} title="Setup" />
 
-      <div className="flex gap-2" aria-label="Setup progress">
-        {([1, 2, 3] as const).map((index) => (
-          <div
-            key={index}
-            className={`h-1.5 flex-1 rounded-full transition-colors ${
-              index <= step ? 'bg-ink' : 'bg-mist'
-            }`}
-          />
-        ))}
-      </div>
+        <div className="flex gap-2" aria-label="Setup progress">
+          {([1, 2, 3] as const).map((index) => (
+            <div
+              key={index}
+              className={`h-1.5 flex-1 rounded-full transition-colors ${
+                index <= step ? 'bg-ink' : 'bg-mist'
+              }`}
+            />
+          ))}
+        </div>
 
-      <div className="space-y-1.5">
-        <h2 className="text-2xl font-bold leading-none tracking-tight text-ink">
-          {STEP_COPY[step].title}
-        </h2>
-        <p className="text-sm text-ink/65">{STEP_COPY[step].hint}</p>
-      </div>
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold leading-none tracking-tight text-ink">
+            {STEP_COPY[step].title}
+          </h2>
+          <p className="text-sm text-ink/65">{STEP_COPY[step].hint}</p>
+        </div>
 
-      {step === 1 ? (
-        <div className="space-y-5">
-          <div className="space-y-2">
-            <div className="pt-1">
-              <p className="text-xs font-medium text-ink/55">Starting total</p>
-              <BigAmount centavos={totalPreviewCentavos} size="lg" />
+        {step === 1 ? (
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <div className="pt-1">
+                <p className="text-xs font-medium text-ink/55">Starting total</p>
+                <BigAmount centavos={totalPreviewCentavos} size="lg" />
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {accountsDraft.map((draft, index) => (
+                <div
+                  key={draft.tempId}
+                  className="space-y-3 rounded-[28px] border border-ink/8 bg-mist p-5 even:bg-white"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-ink/55">
+                      Account {index + 1}
+                    </span>
+                    {accountsDraft.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => removeAccountDraft(draft.tempId)}
+                        className="min-h-[44px] rounded-full px-3 text-xs font-semibold text-plum hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor={`setup-account-name-${draft.tempId}`}
+                      className="block text-xs font-medium text-ink/65"
+                    >
+                      Account name
+                    </label>
+                    <input
+                      id={`setup-account-name-${draft.tempId}`}
+                      type="text"
+                      placeholder="Cash, GCash, BPI"
+                      value={draft.name}
+                      onChange={(event) =>
+                        updateAccountDraft(draft.tempId, { name: event.target.value })
+                      }
+                      className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-4 text-base text-ink placeholder:text-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2" role="group" aria-label="Account kind">
+                    {ACCOUNT_KIND_OPTIONS.map((option) => {
+                      const selected = draft.kind === option.value
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => updateAccountDraft(draft.tempId, { kind: option.value })}
+                          className={`min-h-[44px] rounded-2xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                            selected
+                              ? 'bg-ink text-white'
+                              : 'bg-white text-ink/75 ring-1 ring-ink/10 hover:bg-blush'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-[1fr_auto] gap-3">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor={`setup-account-balance-${draft.tempId}`}
+                        className="block text-xs font-medium text-ink/65"
+                      >
+                        Opening balance (₱)
+                      </label>
+                      <input
+                        id={`setup-account-balance-${draft.tempId}`}
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="0.00"
+                        value={draft.balanceText}
+                        onChange={(event) =>
+                          updateAccountDraft(draft.tempId, { balanceText: event.target.value })
+                        }
+                        className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-4 text-base text-ink tabular-nums placeholder:text-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor={`setup-account-emoji-${draft.tempId}`}
+                        className="block text-xs font-medium text-ink/65"
+                      >
+                        Emoji
+                      </label>
+                      <input
+                        id={`setup-account-emoji-${draft.tempId}`}
+                        type="text"
+                        value={draft.emoji}
+                        onChange={(event) =>
+                          updateAccountDraft(draft.tempId, { emoji: event.target.value })
+                        }
+                        className="min-h-[44px] w-16 rounded-2xl border border-ink/10 bg-white px-2 text-center text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {ACCOUNT_EMOJI_CHOICES.map((choice) => (
+                      <button
+                        key={choice}
+                        type="button"
+                        aria-label={`Choose ${choice} for ${draft.name || `Account ${index + 1}`}`}
+                        onClick={() => updateAccountDraft(draft.tempId, { emoji: choice })}
+                        className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                          draft.emoji === choice
+                            ? 'bg-ink text-white'
+                            : 'bg-white ring-1 ring-ink/10 hover:bg-blush'
+                        }`}
+                      >
+                        {choice}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={addAccountDraft}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-ink/25 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <PlusIcon className="h-4 w-4" />
+              <span>Add another account</span>
+            </button>
+          </div>
+        ) : null}
+
+        {step === 2 ? (
+          <div className="space-y-5">
+            <div className="grid gap-3 md:grid-cols-2 md:items-start">
+              {presetsDraft.map((preset) => {
+                const cardClass =
+                  preset.kind === 'want' ? 'bg-blush border-ink/5' : 'bg-mist border-ink/8'
+
+                return (
+                  <div
+                    key={preset.id}
+                    className={`space-y-3 rounded-[28px] border p-4 ${cardClass}`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <label
+                        htmlFor={`preset-toggle-${preset.id}`}
+                        className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-3"
+                      >
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow-xs ring-1 ring-ink/8">
+                          {preset.emoji}
+                        </span>
+                        <span className="text-base font-semibold text-ink">{preset.name}</span>
+                      </label>
+                      <input
+                        id={`preset-toggle-${preset.id}`}
+                        type="checkbox"
+                        checked={preset.enabled}
+                        onChange={(event) => {
+                          const checked = event.target.checked
+                          setPresetsDraft((prev) =>
+                            prev.map((item) =>
+                              item.id === preset.id ? { ...item, enabled: checked } : item,
+                            ),
+                          )
+                        }}
+                        className="h-5 w-5 accent-ink"
+                      />
+                    </div>
+
+                    {preset.enabled ? (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label
+                            htmlFor={`preset-amount-${preset.id}`}
+                            className="block text-xs font-medium text-ink/65"
+                          >
+                            Amount (₱)
+                          </label>
+                          <input
+                            id={`preset-amount-${preset.id}`}
+                            type="text"
+                            inputMode="decimal"
+                            value={preset.amountText}
+                            onChange={(event) => {
+                              const value = event.target.value
+                              setPresetsDraft((prev) =>
+                                prev.map((item) =>
+                                  item.id === preset.id ? { ...item, amountText: value } : item,
+                                ),
+                              )
+                            }}
+                            className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-sm text-ink tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label
+                            htmlFor={`preset-account-${preset.id}`}
+                            className="block text-xs font-medium text-ink/65"
+                          >
+                            Default account
+                          </label>
+                          <select
+                            id={`preset-account-${preset.id}`}
+                            value={preset.accountTempId}
+                            onChange={(event) => {
+                              const value = event.target.value
+                              setPresetsDraft((prev) =>
+                                prev.map((item) =>
+                                  item.id === preset.id ? { ...item, accountTempId: value } : item,
+                                ),
+                              )
+                            }}
+                            className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                          >
+                            {accountsDraft.map((account) => (
+                              <option key={account.tempId} value={account.tempId}>
+                                {account.name.trim() || 'Account'}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                )
+              })}
             </div>
           </div>
+        ) : null}
 
-          <div className="space-y-4">
-            {accountsDraft.map((draft, index) => (
-              <div
-                key={draft.tempId}
-                className="space-y-3 rounded-[28px] border border-ink/8 bg-mist p-5 even:bg-white"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink/55">
-                    Account {index + 1}
-                  </span>
-                  {accountsDraft.length > 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => removeAccountDraft(draft.tempId)}
-                      className="min-h-[44px] rounded-full px-3 text-xs font-semibold text-plum hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    >
-                      Remove
-                    </button>
-                  ) : null}
+        {step === 3 ? (
+          <div className="space-y-5">
+            <div className="space-y-4 rounded-[28px] bg-plum p-5 text-white">
+              <div className="space-y-1.5">
+                <label htmlFor="setup-jar-name" className="block text-xs font-medium text-white/80">
+                  Jar name
+                </label>
+                <input
+                  id="setup-jar-name"
+                  type="text"
+                  placeholder="e.g. Emergency fund"
+                  value={jarDraft.name}
+                  onChange={(event) =>
+                    setJarDraft((prev) => ({ ...prev, name: event.target.value }))
+                  }
+                  className="min-h-[44px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white placeholder:text-white/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-[1fr_auto] gap-3">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="setup-jar-target"
+                    className="block text-xs font-medium text-white/80"
+                  >
+                    Target amount (₱)
+                  </label>
+                  <input
+                    id="setup-jar-target"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="5000"
+                    value={jarDraft.targetText}
+                    onChange={(event) =>
+                      setJarDraft((prev) => ({ ...prev, targetText: event.target.value }))
+                    }
+                    className="min-h-[44px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white tabular-nums placeholder:text-white/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
-                    htmlFor={`setup-account-name-${draft.tempId}`}
-                    className="block text-xs font-medium text-ink/65"
+                    htmlFor="setup-jar-emoji"
+                    className="block text-xs font-medium text-white/80"
                   >
-                    Account name
+                    Emoji
                   </label>
                   <input
-                    id={`setup-account-name-${draft.tempId}`}
+                    id="setup-jar-emoji"
                     type="text"
-                    placeholder="Cash, GCash, BPI"
-                    value={draft.name}
+                    value={jarDraft.emoji}
                     onChange={(event) =>
-                      updateAccountDraft(draft.tempId, { name: event.target.value })
+                      setJarDraft((prev) => ({ ...prev, emoji: event.target.value }))
                     }
-                    className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-4 text-base text-ink placeholder:text-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="min-h-[44px] w-16 rounded-2xl border border-white/15 bg-white/10 px-2 text-center text-xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   />
                 </div>
-
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Account kind">
-                  {ACCOUNT_KIND_OPTIONS.map((option) => {
-                    const selected = draft.kind === option.value
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => updateAccountDraft(draft.tempId, { kind: option.value })}
-                        className={`min-h-[44px] rounded-2xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                          selected
-                            ? 'bg-ink text-white'
-                            : 'bg-white text-ink/75 ring-1 ring-ink/10 hover:bg-blush'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <div className="grid grid-cols-[1fr_auto] gap-3">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor={`setup-account-balance-${draft.tempId}`}
-                      className="block text-xs font-medium text-ink/65"
-                    >
-                      Opening balance (₱)
-                    </label>
-                    <input
-                      id={`setup-account-balance-${draft.tempId}`}
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="0.00"
-                      value={draft.balanceText}
-                      onChange={(event) =>
-                        updateAccountDraft(draft.tempId, { balanceText: event.target.value })
-                      }
-                      className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-4 text-base text-ink tabular-nums placeholder:text-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor={`setup-account-emoji-${draft.tempId}`}
-                      className="block text-xs font-medium text-ink/65"
-                    >
-                      Emoji
-                    </label>
-                    <input
-                      id={`setup-account-emoji-${draft.tempId}`}
-                      type="text"
-                      value={draft.emoji}
-                      onChange={(event) =>
-                        updateAccountDraft(draft.tempId, { emoji: event.target.value })
-                      }
-                      className="min-h-[44px] w-16 rounded-2xl border border-ink/10 bg-white px-2 text-center text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {ACCOUNT_EMOJI_CHOICES.map((choice) => (
-                    <button
-                      key={choice}
-                      type="button"
-                      aria-label={`Choose ${choice} for ${draft.name || `Account ${index + 1}`}`}
-                      onClick={() => updateAccountDraft(draft.tempId, { emoji: choice })}
-                      className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                        draft.emoji === choice
-                          ? 'bg-ink text-white'
-                          : 'bg-white ring-1 ring-ink/10 hover:bg-blush'
-                      }`}
-                    >
-                      {choice}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={addAccountDraft}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-ink/25 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            <PlusIcon className="h-4 w-4" />
-            <span>Add another account</span>
-          </button>
-        </div>
-      ) : null}
-
-      {step === 2 ? (
-        <div className="space-y-5">
-          <div className="grid gap-3 md:grid-cols-2 md:items-start">
-            {presetsDraft.map((preset) => {
-              const cardClass =
-                preset.kind === 'want'
-                  ? 'bg-blush border-ink/5'
-                  : 'bg-mist border-ink/8'
-
-              return (
-                <div
-                  key={preset.id}
-                  className={`space-y-3 rounded-[28px] border p-4 ${cardClass}`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor={`preset-toggle-${preset.id}`}
-                      className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-3"
-                    >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow-xs ring-1 ring-ink/8">
-                        {preset.emoji}
-                      </span>
-                      <span className="text-base font-semibold text-ink">{preset.name}</span>
-                    </label>
-                    <input
-                      id={`preset-toggle-${preset.id}`}
-                      type="checkbox"
-                      checked={preset.enabled}
-                      onChange={(event) => {
-                        const checked = event.target.checked
-                        setPresetsDraft((prev) =>
-                          prev.map((item) =>
-                            item.id === preset.id ? { ...item, enabled: checked } : item,
-                          ),
-                        )
-                      }}
-                      className="h-5 w-5 accent-ink"
-                    />
-                  </div>
-
-                  {preset.enabled ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label
-                          htmlFor={`preset-amount-${preset.id}`}
-                          className="block text-xs font-medium text-ink/65"
-                        >
-                          Amount (₱)
-                        </label>
-                        <input
-                          id={`preset-amount-${preset.id}`}
-                          type="text"
-                          inputMode="decimal"
-                          value={preset.amountText}
-                          onChange={(event) => {
-                            const value = event.target.value
-                            setPresetsDraft((prev) =>
-                              prev.map((item) =>
-                                item.id === preset.id ? { ...item, amountText: value } : item,
-                              ),
-                            )
-                          }}
-                          className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-sm text-ink tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label
-                          htmlFor={`preset-account-${preset.id}`}
-                          className="block text-xs font-medium text-ink/65"
-                        >
-                          Default account
-                        </label>
-                        <select
-                          id={`preset-account-${preset.id}`}
-                          value={preset.accountTempId}
-                          onChange={(event) => {
-                            const value = event.target.value
-                            setPresetsDraft((prev) =>
-                              prev.map((item) =>
-                                item.id === preset.id ? { ...item, accountTempId: value } : item,
-                              ),
-                            )
-                          }}
-                          className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        >
-                          {accountsDraft.map((account) => (
-                            <option key={account.tempId} value={account.tempId}>
-                              {account.name.trim() || 'Account'}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      ) : null}
-
-      {step === 3 ? (
-        <div className="space-y-5">
-          <div className="space-y-4 rounded-[28px] bg-plum p-5 text-white">
-            <div className="space-y-1.5">
-              <label htmlFor="setup-jar-name" className="block text-xs font-medium text-white/80">
-                Jar name
-              </label>
-              <input
-                id="setup-jar-name"
-                type="text"
-                placeholder="e.g. Emergency fund"
-                value={jarDraft.name}
-                onChange={(event) =>
-                  setJarDraft((prev) => ({ ...prev, name: event.target.value }))
-                }
-                className="min-h-[44px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white placeholder:text-white/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              />
-            </div>
-
-            <div className="grid grid-cols-[1fr_auto] gap-3">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="setup-jar-target"
-                  className="block text-xs font-medium text-white/80"
-                >
-                  Target amount (₱)
-                </label>
-                <input
-                  id="setup-jar-target"
-                  type="text"
-                  inputMode="decimal"
-                  placeholder="5000"
-                  value={jarDraft.targetText}
-                  onChange={(event) =>
-                    setJarDraft((prev) => ({ ...prev, targetText: event.target.value }))
-                  }
-                  className="min-h-[44px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white tabular-nums placeholder:text-white/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                />
               </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="setup-jar-emoji"
-                  className="block text-xs font-medium text-white/80"
-                >
-                  Emoji
-                </label>
-                <input
-                  id="setup-jar-emoji"
-                  type="text"
-                  value={jarDraft.emoji}
-                  onChange={(event) =>
-                    setJarDraft((prev) => ({ ...prev, emoji: event.target.value }))
-                  }
-                  className="min-h-[44px] w-16 rounded-2xl border border-white/15 bg-white/10 px-2 text-center text-xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                />
+              <div className="flex flex-wrap gap-1.5">
+                {JAR_EMOJI_CHOICES.map((choice) => (
+                  <button
+                    key={choice}
+                    type="button"
+                    aria-label={`Choose ${choice} for jar`}
+                    onClick={() => setJarDraft((prev) => ({ ...prev, emoji: choice }))}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      jarDraft.emoji === choice
+                        ? 'bg-white text-ink'
+                        : 'bg-white/15 text-white hover:bg-white/25'
+                    }`}
+                  >
+                    {choice}
+                  </button>
+                ))}
               </div>
             </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {JAR_EMOJI_CHOICES.map((choice) => (
-                <button
-                  key={choice}
-                  type="button"
-                  aria-label={`Choose ${choice} for jar`}
-                  onClick={() => setJarDraft((prev) => ({ ...prev, emoji: choice }))}
-                  className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                    jarDraft.emoji === choice
-                      ? 'bg-white text-ink'
-                      : 'bg-white/15 text-white hover:bg-white/25'
-                  }`}
-                >
-                  {choice}
-                </button>
-              ))}
-            </div>
           </div>
-        </div>
-      ) : null}
-
-      {error ? (
-        <p
-          role="alert"
-          className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum"
-        >
-          {error}
-        </p>
-      ) : null}
-
-      <div className="flex items-center gap-3">
-        {step > 1 ? (
-          <button
-            type="button"
-            disabled={saving}
-            onClick={goBack}
-            className="min-h-[44px] rounded-full bg-mist px-5 text-sm font-semibold text-ink transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            Back
-          </button>
         ) : null}
 
-        <div className="ml-auto flex items-center gap-3">
-          {step === 3 ? (
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-2xl bg-blush px-4 py-2.5 text-sm font-medium text-plum"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        <div className="flex items-center gap-3 md:sticky md:bottom-0 md:bg-white md:pt-4">
+          {step > 1 ? (
             <button
               type="button"
               disabled={saving}
-              onClick={() => void finishSetup(false)}
-              className="min-h-[44px] rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              onClick={goBack}
+              className="min-h-[44px] rounded-full bg-mist px-5 text-sm font-semibold text-ink transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              Skip
+              Back
             </button>
           ) : null}
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handlePrimaryAction}
-            className="min-h-[44px] rounded-full bg-ink px-7 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            {step === 3 ? (saving ? 'Saving...' : 'Finish') : 'Next'}
-          </button>
+
+          <div className="ml-auto flex items-center gap-3">
+            {step === 3 ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void finishSetup(false)}
+                className="min-h-[44px] rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-ink/15 transition-colors hover:bg-blush disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                Skip
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handlePrimaryAction}
+              className="min-h-[44px] rounded-full bg-ink px-7 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {step === 3 ? (saving ? 'Saving...' : 'Finish') : 'Next'}
+            </button>
+          </div>
         </div>
       </div>
     </section>

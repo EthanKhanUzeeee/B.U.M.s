@@ -105,3 +105,6 @@
 2026-12-14 12:56 | T019 | hub | retry-1 | reviewer FAIL: Check-in wrapper still lg:block, hidden at md; jars.test flaked once (passes on rerun)
 2026-12-14 12:56 | T019 | deepseek-frontend | ready | retry 1 EXIT=0 (18 s, same session, no time limit, no continue, no permission block) | files: frontend/src/screens/HomeScreen.tsx (lg:block -> md:block) | checks not run by worker | model: deepseek-v4.1-flash-free
 2026-12-14 12:57 | T019 | hub | pass | deepseek-frontend EXIT 0 78 s + retry-1 18 s, pnpm check 123/123, reviewer PASS; jars.test 'creates, edits, and archives' flaky under full run
+2026-12-14 13:00 | T020 | deepseek-frontend | fail | EXIT=1 (7 s, OpenCode error: "Free usage limit reached"; no changes in frontend/) | result: .work/results/T020.md | model: deepseek-v4.1-flash-free
+2026-12-14 13:01 | T020 | claude-builder | ready | pnpm check passed
+2026-12-14 13:02 | T020 | hub | pass | deepseek quota fallback -> claude-builder, pnpm check 123/123, reviewer PASS, browser 1440/900/375 ok

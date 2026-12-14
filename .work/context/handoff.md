@@ -1,6 +1,7 @@
 # Handoff
 
 ## Known issues
+- 2026-12-14 13:02 T020 deepseek free usage limit reached (EXIT 1, 7 s), rebuilt by claude-builder
 - 2026-12-14 10:57 T012 deepseek timeout (180 s), rebuilt by claude-builder
 
 ## 2026-12-14 T013–T017 (desktop review fixes, all built by deepseek-frontend)
