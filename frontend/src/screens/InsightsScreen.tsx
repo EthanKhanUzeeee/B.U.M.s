@@ -120,6 +120,14 @@ export function InsightsScreen() {
   const selectedIndex = days.indexOf(selected)
   const maxDay = Math.max(...summary.perDay, 1)
   const streak = settings?.streak ?? 0
+  const hasSpending = summary.total > 0
+  const summaryRows = [
+    { label: 'Wants', value: formatPeso(summary.wants) },
+    { label: 'Needs', value: formatPeso(summary.needs) },
+    { label: 'Regretted', value: formatPeso(summary.regretted) },
+    { label: 'Fees paid', value: formatPeso(summary.fees) },
+    { label: 'Check-in streak', value: `${streak} ${streak === 1 ? 'day' : 'days'}` },
+  ]
 
   function changeWeek(weeks: number) {
     setMonday((current) => addDays(current, weeks * 7))
@@ -166,63 +174,76 @@ export function InsightsScreen() {
           </div>
         </div>
 
-        <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
-          <div className="mb-4 flex items-baseline justify-between gap-3">
-            <p className="text-sm font-medium text-ink/55">{shortDate(selected)}</p>
-            <p className="text-lg font-semibold tabular-nums text-ink" data-testid="day-total">
-              {formatPeso(summary.perDay[selectedIndex] ?? 0)}
+        {hasSpending ? (
+          <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <p className="text-sm font-medium text-ink/55">{shortDate(selected)}</p>
+              <p className="text-lg font-semibold tabular-nums text-ink" data-testid="day-total">
+                {formatPeso(summary.perDay[selectedIndex] ?? 0)}
+              </p>
+            </div>
+            <div
+              className="flex h-40 items-end lg:h-64 justify-between gap-1"
+              role="group"
+              aria-label="Spending by day"
+            >
+              {days.map((day, index) => {
+                const isSelected = index === selectedIndex
+                const height = Math.max((summary.perDay[index] / maxDay) * 100, 6)
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    aria-label={`${DAY_LETTERS[index]} ${formatPeso(summary.perDay[index])}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedDay(day)}
+                    className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <span
+                      className={`w-full max-w-[40px] rounded-full ${isSelected ? 'bg-ink' : ''}`}
+                      style={{ height: `${height}%`, ...(isSelected ? {} : HATCH_STYLE) }}
+                    />
+                    <span
+                      className={`text-xs font-medium ${isSelected ? 'text-ink' : 'text-ink/50'}`}
+                    >
+                      {DAY_LETTERS[index]}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : (
+          <div
+            className="flex h-40 items-center justify-center rounded-[28px] bg-blush px-6"
+            data-testid="empty-week"
+          >
+            <p className="text-center text-base font-medium text-ink/60">
+              No spending recorded this week
             </p>
           </div>
-          <div
-            className="flex h-40 items-end lg:h-64 justify-between gap-1"
-            role="group"
-            aria-label="Spending by day"
-          >
-            {days.map((day, index) => {
-              const isSelected = index === selectedIndex
-              const height = Math.max((summary.perDay[index] / maxDay) * 100, 6)
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  aria-label={`${DAY_LETTERS[index]} ${formatPeso(summary.perDay[index])}`}
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedDay(day)}
-                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                >
-                  <span
-                    className={`w-full max-w-[40px] rounded-full ${isSelected ? 'bg-ink' : ''}`}
-                    style={{ height: `${height}%`, ...(isSelected ? {} : HATCH_STYLE) }}
-                  />
-                  <span
-                    className={`text-xs font-medium ${isSelected ? 'text-ink' : 'text-ink/50'}`}
-                  >
-                    {DAY_LETTERS[index]}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        )}
       </div>
 
       <div className="space-y-6 lg:col-start-2">
-        <ul className="space-y-2 text-[15px] font-medium text-ink" aria-label="Week summary">
-          <li>
-            Wants {formatPeso(summary.wants)} · Needs {formatPeso(summary.needs)}
-          </li>
-          <li>Regretted {formatPeso(summary.regretted)}</li>
-          <li>Fees paid {formatPeso(summary.fees)}</li>
-          <li>
-            Check-in streak {streak} {streak === 1 ? 'day' : 'days'}
-          </li>
-        </ul>
+        <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
+          <h2 className="mb-2 text-[15px] font-medium text-ink/50">Week summary</h2>
+          <ul className="text-[15px] font-medium text-ink" aria-label="Week summary">
+            {summaryRows.map((row) => (
+              <li
+                key={row.label}
+                className="flex items-center justify-between gap-3 border-b border-ink/6 py-2.5 last:border-b-0 last:pb-0 first:pt-0"
+              >
+                <span className="text-ink/60">{row.label}</span>
+                <span className="tabular-nums text-ink">{row.value}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <div className="space-y-3">
-          <h2 className="text-[15px] font-medium text-ink/50">By category</h2>
-          {summary.byCategory.length === 0 ? (
-            <p className="text-base text-ink/60">No spending this week.</p>
-          ) : (
+        {summary.byCategory.length > 0 ? (
+          <div className="space-y-3">
+            <h2 className="text-[15px] font-medium text-ink/50">By category</h2>
             <CardStack>
               {summary.byCategory.map(({ categoryId, category, total }) => (
                 <StackCard
@@ -235,8 +256,8 @@ export function InsightsScreen() {
                 />
               ))}
             </CardStack>
-          )}
-        </div>
+          </div>
+        ) : null}
       </div>
     </section>
   )

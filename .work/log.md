@@ -91,3 +91,6 @@
 2026-12-14 12:14 | T014 | hub | pass | deepseek-frontend EXIT 0 ~370 s, pnpm check 121/121, reviewer PASS
 2026-12-14 12:16 | T015 | deepseek-frontend | ready | AccountsScreen.tsx, JarsScreen.tsx, jars.test.tsx; EXIT=0 ~111 s, no continue, not verified: shell commands forbidden for workers, hub to run pnpm check; model: deepseek-v4.1-flash-free
 2026-12-14 12:17 | T015 | hub | pass | deepseek-frontend EXIT 0 111 s, pnpm check 122/122, reviewer PASS
+
+- 2026-12-14 12:19 | T016 | ready | agent: deepseek-frontend | EXIT=0 | 123 s | files: frontend/src/screens/InsightsScreen.tsx, frontend/src/screens/insights.test.tsx | note: typecheck/tests/build not run by worker | model: deepseek-v4.1-flash-free
+2026-12-14 12:20 | T016 | hub | pass | deepseek-frontend EXIT 0 123 s, pnpm check 123/123, reviewer PASS

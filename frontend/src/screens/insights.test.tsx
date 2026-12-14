@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { PresetGrid } from '../components/PresetGrid'
 import { db } from '../data/db'
@@ -139,10 +139,18 @@ describe('InsightsScreen', () => {
 
     expect(screen.getByText('This week')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByTestId('week-total')).toHaveTextContent('₱270.00'))
-    expect(screen.getByText('Wants ₱180.00 · Needs ₱75.00')).toBeInTheDocument()
-    expect(screen.getByText('Regretted ₱180.00')).toBeInTheDocument()
-    expect(screen.getByText('Fees paid ₱15.00')).toBeInTheDocument()
-    expect(screen.getByText('Check-in streak 4 days')).toBeInTheDocument()
+
+    // Week summary rows pair a label on the left with its value on the right.
+    expect(screen.getByRole('heading', { name: 'Week summary' })).toBeInTheDocument()
+    const row = (label: string) =>
+      within(screen.getByLabelText('Week summary'))
+        .getByText(label)
+        .closest('li')?.textContent ?? ''
+    expect(row('Wants')).toBe('Wants₱180.00')
+    expect(row('Needs')).toBe('Needs₱75.00')
+    expect(row('Regretted')).toBe('Regretted₱180.00')
+    expect(row('Fees paid')).toBe('Fees paid₱15.00')
+    expect(row('Check-in streak')).toBe('Check-in streak4 days')
 
     // Category cards sorted by amount.
     const names = screen.getAllByText(/^(Milk tea|Lunch)$/).map((node) => node.textContent)
@@ -155,6 +163,27 @@ describe('InsightsScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous week' }))
     await waitFor(() => expect(screen.getByTestId('week-total')).toHaveTextContent('₱999.00'))
+  })
+
+  test('a week without spending shows a placeholder instead of the chart', async () => {
+    render(<InsightsScreen />)
+
+    expect(await screen.findByText('No spending recorded this week')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('week-total')).toHaveTextContent('₱0.00'))
+
+    // No chart, no day selection, no duplicate empty copy.
+    expect(screen.queryByRole('group', { name: 'Spending by day' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('day-total')).not.toBeInTheDocument()
+    expect(screen.queryByText('No spending this week.')).not.toBeInTheDocument()
+    expect(screen.queryByText('By category')).not.toBeInTheDocument()
+
+    // The week picker stays available.
+    const firstRange = screen.getByTestId('week-range').textContent
+    fireEvent.click(screen.getByRole('button', { name: 'Previous week' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('week-range').textContent).not.toBe(firstRange),
+    )
+    expect(screen.getByText('No spending recorded this week')).toBeInTheDocument()
   })
 })
 
