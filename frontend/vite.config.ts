@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'BUMs',
-        short_name: 'BUMs',
+        name: 'B.U.M.s',
+        short_name: 'B.U.M.s',
         description: 'Personal peso budget: balances, presets, goal jars.',
         theme_color: '#FFFFFF',
         background_color: '#FFFFFF',
