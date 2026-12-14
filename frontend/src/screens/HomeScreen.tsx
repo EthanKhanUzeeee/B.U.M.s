@@ -190,7 +190,7 @@ export function HomeScreen() {
         className={
           checkinDue
             ? 'lg:col-start-1 lg:row-start-3'
-            : 'hidden lg:col-start-1 lg:row-start-3 lg:block'
+            : 'hidden lg:col-start-1 lg:row-start-3 md:block'
         }
       >
         {checkinDue ? (
@@ -213,7 +213,7 @@ export function HomeScreen() {
         ) : (
           <Link
             to="/checkin"
-            className={`${pillLinkClass} lg:bg-white lg:ring-1 lg:ring-ink/10 lg:hover:bg-white`}
+            className={`${pillLinkClass} md:bg-white md:ring-1 md:ring-ink/10 md:hover:bg-white`}
           >
             Check-in
           </Link>
@@ -268,7 +268,8 @@ export function HomeScreen() {
         />
       </div>
 
-      <nav aria-label="More" className="flex flex-wrap gap-2 lg:hidden">
+      {/* The sidebar carries Accounts/Check-in/Settings from md, so the pills stop there. */}
+      <nav aria-label="More" className="flex flex-wrap gap-2 md:hidden">
         <Link to="/accounts" className={pillLinkClass}>
           Accounts
         </Link>
@@ -312,7 +313,7 @@ function SettingsGearLink() {
     <Link
       to="/settings"
       aria-label="Open settings"
-      className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:hidden"
     >
       <svg
         aria-hidden="true"

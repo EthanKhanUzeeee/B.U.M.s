@@ -327,13 +327,13 @@ export function SetupScreen() {
     }
   }
 
-  // Setup renders without the app nav, and the app frame caps it at 480px. At lg it
+  // Setup renders without the app nav, and the app frame caps it at 480px. At md it
   // becomes its own full-height page so the presets step can widen to a 2-column grid.
-  const stepWidth = step === 2 ? 'lg:max-w-[880px]' : 'lg:max-w-[480px]'
+  const stepWidth = step === 2 ? 'md:max-w-[880px]' : 'md:max-w-[480px]'
 
   return (
     <section
-      className={`mx-auto w-full max-w-[480px] space-y-6 lg:fixed lg:inset-0 lg:z-10 lg:overflow-y-auto lg:bg-mist lg:px-10 lg:py-12 ${stepWidth}`}
+      className={`mx-auto w-full max-w-[480px] space-y-6 md:fixed md:inset-0 md:z-10 md:overflow-y-auto md:bg-mist md:px-10 md:py-12 ${stepWidth}`}
     >
       <ScreenHeader label={`Welcome · Step ${step} of 3`} title="Setup" />
 
@@ -499,7 +499,7 @@ export function SetupScreen() {
 
       {step === 2 ? (
         <div className="space-y-5">
-          <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+          <div className="grid gap-3 md:grid-cols-2 md:items-start">
             {presetsDraft.map((preset) => {
               const cardClass =
                 preset.kind === 'want'

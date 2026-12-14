@@ -101,3 +101,7 @@
 
 2026-12-14 12:52 | T018 | deepseek-frontend | ready | EXIT=0 (55 s, no time limit, no continue, no permission block) | files: frontend/src/components/AppLayout.tsx, frontend/src/components/Sheet.tsx | checks not run by worker; tester to run pnpm check and 375/1440 browser check | model: deepseek-v4.1-flash-free
 2026-12-14 12:53 | T018 | hub | pass | deepseek-frontend EXIT 0 55 s, pnpm check 123/123, reviewer PASS
+2026-12-14 12:55 | T019 | deepseek-frontend | ready | EXIT=0 (78 s, no time limit, no continue, no permission block) | files: frontend/src/components/PresetGrid.tsx, frontend/src/screens/HomeScreen.tsx, frontend/src/screens/SetupScreen.tsx | checks not run by worker; hub to run pnpm check and 768-1023 browser check | model: deepseek-v4.1-flash-free
+2026-12-14 12:56 | T019 | hub | retry-1 | reviewer FAIL: Check-in wrapper still lg:block, hidden at md; jars.test flaked once (passes on rerun)
+2026-12-14 12:56 | T019 | deepseek-frontend | ready | retry 1 EXIT=0 (18 s, same session, no time limit, no continue, no permission block) | files: frontend/src/screens/HomeScreen.tsx (lg:block -> md:block) | checks not run by worker | model: deepseek-v4.1-flash-free
+2026-12-14 12:57 | T019 | hub | pass | deepseek-frontend EXIT 0 78 s + retry-1 18 s, pnpm check 123/123, reviewer PASS; jars.test 'creates, edits, and archives' flaky under full run
