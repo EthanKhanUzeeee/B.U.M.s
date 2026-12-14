@@ -1,6 +1,6 @@
-# BUMs
+# B.U.M.s
 
-BUMs is a personal money app for a busy college student. It keeps one live balance across cash, bank accounts and e-wallets, logs everyday spending in one tap, protects savings goals with "jars", and runs a 60-second evening check-in so nothing slips through. All amounts are in Philippine pesos.
+B.U.M.s (Budget, Understanding, and Management system) is a personal money app for a busy college student. It keeps one live balance across cash, bank accounts and e-wallets, logs everyday spending in one tap, protects savings goals with "jars", and runs a 60-second evening check-in so nothing slips through. All amounts are in Philippine pesos.
 
 ## Step 0: Install the tools (one time only)
 
