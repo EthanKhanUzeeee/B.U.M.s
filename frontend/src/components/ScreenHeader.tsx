@@ -12,9 +12,11 @@ export function ScreenHeader({ label, title, rightSlot }: ScreenHeaderProps) {
     <header className="flex items-start justify-between gap-4">
       <div>
         {label ? (
-          <p className="mb-1 text-[15px] font-medium leading-snug text-ink/50">{label}</p>
+          <p className="mb-2 font-mono text-xs font-normal uppercase leading-snug tracking-[0.08em] text-fg/60">
+            {label}
+          </p>
         ) : null}
-        <h1 className="text-[48px] font-bold leading-none tracking-tight text-ink sm:text-[56px]">
+        <h1 className="text-[56px] font-bold leading-none tracking-[-0.03em] text-fg lg:text-[72px]">
           {title}
         </h1>
       </div>

@@ -24,7 +24,7 @@ pnpm check
 
 - `src/main.tsx`: app entry.
 - `src/App.tsx`: routes and layout.
-- `src/index.css`: Tailwind import, font and palette tokens.
+- `src/index.css`: Tailwind import, Space Grotesk and JetBrains Mono fonts, dark palette tokens (plus a temporary bridge for old color names).
 - `src/data/`: on-device database (Dexie) and balance math.
 - `src/sync/`: Google sign-in (loaded at runtime from Google) and the "BUMs Data" sheet sync.
 - `src/test/setup.ts`: test setup (jest-dom, fake IndexedDB).

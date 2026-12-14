@@ -1,14 +1,31 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
 
 @theme {
-  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
-  --color-white: #ffffff;
-  --color-mist: #f5f5f7;
-  --color-ink: #111111;
+  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-base: #0b0b0c;
+  --color-tile: #17171a;
+  --color-raised: #232328;
+  --color-fg: #f5f5f7;
+  --color-block: #e6e6e8;
   --color-pink: #df3eb8;
-  --color-plum: #6b123e;
-  --color-blush: #f7edf5;
+  --color-ok: #3fb37f;
+  --color-warn: #e0a33a;
+  --color-bad: #e5484d;
+  /* Text on light blocks (the spec's `ink`); the name `ink` is bridged below until T025. */
+  --color-block-ink: #111111;
+
+  /* TEMPORARY bridge for old color names so screens turn dark without edits.
+     Remove in T022-T025 when each screen moves to the new tokens (and restore ink to #111111). */
+  --color-white: var(--color-tile);
+  --color-mist: var(--color-raised);
+  --color-plum: var(--color-block); /* light block: keeps text-white (tile) on bg-plum and text-plum on dark readable */
+  --color-blush: var(--color-raised);
+  --color-ink: var(--color-fg);
 }
 
 html,
@@ -18,5 +35,5 @@ body,
 }
 
 body {
-  @apply bg-white font-sans text-ink antialiased;
+  @apply bg-base font-sans text-fg tabular-nums antialiased;
 }

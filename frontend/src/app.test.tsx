@@ -103,11 +103,12 @@ describe('Setup gating', () => {
 })
 
 describe('Shared UI components', () => {
-  test('BigAmount splits whole pesos in ink and cents in pink', () => {
+  test('BigAmount shows cents dimmed, never pink', () => {
     render(<BigAmount centavos={2529150} />)
 
     expect(screen.getByText(/25,291/)).toHaveClass('text-ink')
-    expect(screen.getByText('.50')).toHaveClass('text-pink')
+    expect(screen.getByText('.50')).toHaveClass('opacity-50')
+    expect(screen.getByText('.50')).not.toHaveClass('text-pink')
   })
 
   test('UndoBar invokes callbacks and auto-dismisses after 5s', () => {

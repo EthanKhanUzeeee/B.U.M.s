@@ -108,3 +108,7 @@
 2026-12-14 13:00 | T020 | deepseek-frontend | fail | EXIT=1 (7 s, OpenCode error: "Free usage limit reached"; no changes in frontend/) | result: .work/results/T020.md | model: deepseek-v4.1-flash-free
 2026-12-14 13:01 | T020 | claude-builder | ready | pnpm check passed
 2026-12-14 13:02 | T020 | hub | pass | deepseek quota fallback -> claude-builder, pnpm check 123/123, reviewer PASS, browser 1440/900/375 ok
+2026-12-14 15:00 | T021 | claude-builder | ready | check 122/123; app.test.tsx BigAmount pink-cents test needs update (outside files_allowed); text-white/text-plum on plum break, see result
+2026-12-14 15:00 | T021 | claude-builder | assumption | ink bridged to fg; #111111 kept as --color-block-ink
+2026-12-14 15:00 | T021 | claude-builder | assumption | BigAmount whole part keeps text-ink class for accounts tests
+2026-12-14 15:02 | T021 | hub | pass | claude-builder (medium), hub fix plum bridge + 1 test, pnpm check 123/123, reviewer PASS, browser 375 ok

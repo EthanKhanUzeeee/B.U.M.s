@@ -19,3 +19,7 @@
 - Browser: 375 / 900 / 1440 ok, no page-level horizontal scroll; 1440 two-column layouts unchanged.
 - Visual polish candidate: Home at 900px shows presets in 3 columns (sm:grid-cols-3) with the 4th tile alone on a second row.
 - Known issue: jars.test "creates, edits, and archives a jar via JarEditor" flaked 2 of ~7 full runs (passes alone).
+
+## T021 dark theme foundation (2026-12-14)
+- Files: frontend/src/index.css (new tokens, fonts, temporary bridge white->tile, mist->raised, plum->block, blush->raised, ink->fg), BigAmount.tsx, ScreenHeader.tsx, package.json, pnpm-lock.yaml, README.md, src/app.test.tsx.
+- Visual check: Home and Jars at 375px.

@@ -20,7 +20,7 @@ const sizeClasses: Record<BigAmountSize, string> = {
   xl: 'text-[52px]',
 }
 
-/** Formats centavos in en-PH pesos with whole pesos in ink and cents lighter in pink. */
+/** Formats centavos in en-PH pesos: cents match the integer size at 50% opacity, never pink. */
 export function BigAmount({ centavos, size = 'lg', className = '' }: BigAmountProps) {
   const pesos = Math.round(centavos) / 100
   const parts = phpFormatter.formatToParts(pesos)
@@ -42,7 +42,7 @@ export function BigAmount({ centavos, size = 'lg', className = '' }: BigAmountPr
       className={`inline-flex items-baseline font-semibold leading-none tracking-tight tabular-nums ${sizeClasses[size]} ${className}`}
     >
       <span className="text-ink">{wholePart}</span>
-      {fractionPart ? <span className="font-medium text-pink">{fractionPart}</span> : null}
+      {fractionPart ? <span className="opacity-50">{fractionPart}</span> : null}
     </span>
   )
 }
