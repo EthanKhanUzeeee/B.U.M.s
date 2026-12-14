@@ -11,3 +11,10 @@
 - T017 Setup: SetupScreen.tsx (lg: full-page fixed overlay, nav is hidden on /setup)
 - Checked in browser at 1366×768, 1440×900 and 375 px: no overflow, setup step 2 fits at 1440×900.
 - Not checked: Home with extra presets, populated Insights week in the browser.
+
+## 2026-12-14 T018–T019 (desktop shell from 768px, deepseek-frontend)
+- T018: AppLayout.tsx, Sheet.tsx (lg: → md:)
+- T019: HomeScreen.tsx, PresetGrid.tsx, SetupScreen.tsx (retry 1: Check-in wrapper md:block)
+- Browser: 375 / 900 / 1440 ok, no page-level horizontal scroll; 1440 two-column layouts unchanged.
+- Visual polish candidate: Home at 900px shows presets in 3 columns (sm:grid-cols-3) with the 4th tile alone on a second row.
+- Known issue: jars.test "creates, edits, and archives a jar via JarEditor" flaked 2 of ~7 full runs (passes alone).
