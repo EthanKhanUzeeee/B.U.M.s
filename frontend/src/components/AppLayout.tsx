@@ -19,25 +19,25 @@ export interface AppLayoutProps {
 const HIDDEN_NAV_PATHS = new Set(['/setup', '/checkin'])
 
 /**
- * Bottom-bar link on mobile, sidebar row on desktop: one element, `lg:` variants
+ * Bottom-bar link on mobile, sidebar row on desktop: one element, `md:` variants
  * override the mobile layout so a single `<nav>` serves both breakpoints.
  */
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:min-h-[44px] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-4 lg:py-2.5 lg:text-sm ${
+  `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:min-h-[44px] md:flex-row md:justify-start md:gap-3 md:rounded-full md:px-4 md:py-2.5 md:text-sm ${
     isActive
-      ? 'text-ink lg:bg-ink lg:text-white'
-      : 'text-ink/40 hover:text-ink/70 lg:text-ink/60 lg:hover:bg-mist lg:hover:text-ink'
+      ? 'text-ink md:bg-ink md:text-white'
+      : 'text-ink/40 hover:text-ink/70 md:text-ink/60 md:hover:bg-mist md:hover:text-ink'
   }`
 
 /** Sidebar-only destinations; hidden on mobile so the bottom bar keeps its 5 slots. */
 const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `hidden lg:flex lg:min-h-[44px] lg:items-center lg:gap-3 lg:rounded-full lg:px-4 lg:py-2.5 lg:text-sm lg:font-medium lg:transition-colors lg:focus-visible:outline-2 lg:focus-visible:outline-offset-2 lg:focus-visible:outline-ink ${
-    isActive ? 'lg:bg-ink lg:text-white' : 'lg:text-ink/60 lg:hover:bg-mist lg:hover:text-ink'
+  `hidden md:flex md:min-h-[44px] md:items-center md:gap-3 md:rounded-full md:px-4 md:py-2.5 md:text-sm md:font-medium md:transition-colors md:focus-visible:outline-2 md:focus-visible:outline-offset-2 md:focus-visible:outline-ink ${
+    isActive ? 'md:bg-ink md:text-white' : 'md:text-ink/60 md:hover:bg-mist md:hover:text-ink'
   }`
 
 /**
- * Mobile-first app frame: bottom navigation below `lg`, fixed left sidebar at `lg`,
- * plus the quick-add sheet (bottom sheet on mobile, centered dialog at `lg`).
+ * Mobile-first app frame: bottom navigation below `md`, fixed left sidebar at `md`,
+ * plus the quick-add sheet (bottom sheet on mobile, centered dialog at `md`).
  */
 export function AppLayout({ children }: AppLayoutProps) {
   const { pathname } = useLocation()
@@ -49,12 +49,12 @@ export function AppLayout({ children }: AppLayoutProps) {
     <div className="min-h-dvh w-full bg-mist">
       <div
         className={`relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-white sm:shadow-xs ${
-          hideNav ? '' : 'lg:max-w-none lg:bg-transparent lg:shadow-none lg:pl-[248px]'
+          hideNav ? '' : 'md:max-w-none md:bg-transparent md:shadow-none md:pl-[248px]'
         }`}
       >
         {!hideNav ? (
-          // Sits in the top padding strip, above any header buttons. Sidebar shows its own dot at `lg`.
-          <div className="absolute top-0 right-3 z-20 lg:hidden">
+          // Sits in the top padding strip, above any header buttons. Sidebar shows its own dot at `md`.
+          <div className="absolute top-0 right-3 z-20 md:hidden">
             <SyncStatusDot />
           </div>
         ) : null}
@@ -62,7 +62,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           className={
             hideNav
               ? 'flex-1 px-5 pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))]'
-              : 'flex-1 px-5 pt-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:w-full lg:max-w-[1120px] lg:px-10 lg:pt-10 lg:pb-12'
+              : 'flex-1 px-5 pt-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:mx-auto md:w-full md:max-w-[1120px] md:px-10 md:pt-10 md:pb-12'
           }
         >
           {children ?? <Outlet />}
@@ -71,13 +71,13 @@ export function AppLayout({ children }: AppLayoutProps) {
         {!hideNav ? (
           <nav
             aria-label="Primary navigation"
-            className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-ink/8 bg-white/95 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:top-0 lg:bottom-0 lg:left-0 lg:h-dvh lg:w-[248px] lg:max-w-[248px] lg:translate-x-0 lg:flex lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r lg:border-ink/8 lg:overflow-y-auto lg:bg-white lg:px-4 lg:pt-8 lg:pb-6 lg:backdrop-blur-none"
+            className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-ink/8 bg-white/95 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:top-0 md:bottom-0 md:left-0 md:h-dvh md:w-[248px] md:max-w-[248px] md:translate-x-0 md:flex md:flex-col md:gap-1 md:border-t-0 md:border-r md:border-ink/8 md:overflow-y-auto md:bg-white md:px-4 md:pt-8 md:pb-6 md:backdrop-blur-none"
           >
-            <div className="mb-6 hidden px-3 lg:block" aria-hidden="true">
+            <div className="mb-6 hidden px-3 md:block" aria-hidden="true">
               <span className="text-2xl font-extrabold tracking-tight text-ink">BUMs</span>
             </div>
 
-            <div className="grid grid-cols-5 items-end lg:flex lg:flex-col lg:items-stretch lg:gap-1">
+            <div className="grid grid-cols-5 items-end md:flex md:flex-col md:items-stretch md:gap-1">
               <NavLink to="/" end className={navLinkClass}>
                 <HomeIcon className="h-5 w-5" />
                 <span>Home</span>
@@ -88,7 +88,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <span>Activity</span>
               </NavLink>
 
-              <div className="flex justify-center pb-0.5 lg:hidden">
+              <div className="flex justify-center pb-0.5 md:hidden">
                 <button
                   type="button"
                   aria-label="Add entry"
@@ -119,7 +119,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <span>Settings</span>
               </NavLink>
 
-              <div className="hidden lg:mt-4 lg:block">
+              <div className="hidden md:mt-4 md:block">
                 <button
                   type="button"
                   onClick={() => setSheetOpen(true)}
@@ -130,7 +130,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               </div>
             </div>
 
-            <div className="hidden lg:mt-auto lg:flex lg:items-center lg:gap-2 lg:px-3 lg:pt-4">
+            <div className="hidden md:mt-auto md:flex md:items-center md:gap-2 md:px-3 md:pt-4">
               <SyncStatusDot />
               <span className="text-xs font-medium text-ink/40">Sync</span>
             </div>
