@@ -128,3 +128,12 @@
 2026-12-14 12:00 | T025 | claude-builder | assumption | Kept '+ Add' label and text-ink on active nav because existing tests assert them
 2026-12-14 12:00 | T025 | claude-builder | assumption | Hero on its own row at lg, shares row with stats only at xl
 2026-12-14 15:15 | T025 | hub | pass | claude-builder (medium), reviewer PASS, hub nav color + test, pnpm check 123/123, browser 1440/1024/375 ok
+2026-12-15 12:00 | T012 | deepseek-frontend | start | recheck of T012 desktop layouts; no files written yet
+2026-12-15 12:00 | T012 | deepseek-frontend | assumption | T013-T025 dark-spec layouts supersede T012's literal 2-column Home and sticky Activity filter column
+2026-12-15 12:00 | T012 | deepseek-frontend | assumption | Restoring T012's literal wording would revert T025, so it needs a new ticket
+2026-12-15 12:00 | T012 | deepseek-frontend | ready | no code change needed; T012 already passed (log.md:76) and later tickets kept lg layouts in all six screens; result: .work/results/T012-recheck.md; not verified: pnpm check and browser widths (worker has file tools only)
+2026-12-23 10:24 | T026 | claude-builder | assumption | Empty or unknown IconPicker value shows tag as selected
+2026-12-23 10:24 | T026 | claude-builder | assumption | IconPicker handles arrow keys only, not Home/End
+2026-12-23 10:24 | T026 | claude-builder | assumption | ItemIcon className replaces the default h-5 w-5
+2026-12-23 10:24 | T026 | claude-builder | ready | icon set, ItemIcon, IconPicker; item-icon tests 65/65; one full pnpm check run had a home.test flake; result: .work/results/T026.md
+2026-12-23 10:27 | T026 | hub | pass | claude-builder (medium), reviewer PASS, checks 188/188, contact sheet ok
