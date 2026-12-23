@@ -14,7 +14,7 @@
   - `ink` #111111 text on light blocks. Status dots: `ok` #3FB37F, `warn` #E0A33A, `bad` #E5484D (dot + text only).
   - Retired: `plum`, `blush`, `mist`, `white` backgrounds.
 - Shape: tiles `rounded-[20px]` (16 on small tiles), inputs/buttons 12px, chips and nav pills full. No shadows: depth = canvas → tile → raised. Tiles filled, no border; inputs, lists and dividers 1px `line`.
-- Icons: outline, 1.5px stroke, 20px (24 in nav) from `Icons.tsx`. Emoji only for user-picked jar/one-tap icons.
+- Icons: drawn SVG only, outline, 1.5px stroke, 20px (24 in nav), `currentColor`. Interface icons from `Icons.tsx`; accounts, categories, jars and one-tap items use `<ItemIcon>` and are chosen with `<IconPicker>`. No emoji anywhere (owner, 2026-12-23).
 - Geometric accent: max one per screen (diagonal stripes as on chart bars, a thin rule, or a circle/arc in a jar block).
 - Layout: dashboard tiles on all widths; exactly one hero per screen (Home: free to spend; Jars: total saved; Insights: month spent). Lists: 56px rows, label left, mono amount right, hairline dividers. Minimal text: labels + numbers, helper text behind a tap.
 - Breakpoints: mobile single column (max 480px) + bottom nav. `md` ≥768px: sidebar 248px, add sheet as centered dialog. `lg` ≥1024px: desktop dashboard (stat tiles + chart + recent activity, see `design/desktop-layout.md`). `xl` ≥1280px 3-column grids.
