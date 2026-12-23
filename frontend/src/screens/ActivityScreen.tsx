@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { amountTone } from '../components/amount-tone'
 import { EntryForm } from '../components/AddSheet'
 import {
   formatDayHeading,
@@ -404,7 +405,9 @@ export function ActivityScreen() {
                           {view.label}
                         </span>
                       </span>
-                      <span className="shrink-0 text-right font-mono text-base text-fg tabular-nums">
+                      <span
+                        className={`shrink-0 text-right font-mono text-base tabular-nums ${amountTone(view.amount)}`}
+                      >
                         {view.amount}
                       </span>
                     </button>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { amountTone } from '../components/amount-tone'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
 import {
@@ -454,7 +455,11 @@ export function AccountDetailScreen() {
                   icon={meta.icon}
                   label={label}
                   name={meta.title}
-                  amount={formatSignedPeso(impact)}
+                  amount={
+                    <span className={amountTone(formatSignedPeso(impact))}>
+                      {formatSignedPeso(impact)}
+                    </span>
+                  }
                 />
               )
             })}

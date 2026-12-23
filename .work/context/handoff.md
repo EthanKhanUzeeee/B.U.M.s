@@ -56,3 +56,7 @@
 - T030 files: types.ts, repo.ts (deleteAccount, restoreAccount), sync/rows.ts, AccountDetailScreen, AccountsScreen and tests; api-contract.md (new last accounts column `deleted`). Same marker pattern as jars; one-tap buttons move to a chosen account.
 - T031 files: item-icons.tsx (24 new icons, 52 total), IconPicker.tsx (`expandable`), JarEditor, SetupScreen. Hub also set `color-scheme: dark` in index.css for scrollbars and date pickers.
 - Visual check: Accounts detail and the jar editor (expanded) at 375px and 1440px.
+
+## T032 green and red amounts (2026-12-23)
+- Files: new components/amount-tone.ts; HomeScreen, ActivityScreen, AccountDetailScreen; ui-spec.md.
+- Preview tip: opening http://localhost:5173 can open a Google sign-in window that blocks browser tools (that address is linked to Google). Test on http://[::1]:5173, which has its own sample data.

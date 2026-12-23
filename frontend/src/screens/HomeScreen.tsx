@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { amountTone } from '../components/amount-tone'
 import { BigAmount } from '../components/BigAmount'
 import { IconPicker } from '../components/IconPicker'
 import { ItemIcon } from '../components/ItemIcon'
@@ -124,8 +125,8 @@ function recentRows(
         .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
         .toUpperCase()
       let amount = formatPeso(entry.amount)
-      if (entry.type === 'expense') amount = `-${amount}`
-      else if (entry.type === 'income') amount = `+${amount}`
+      if (entry.type === 'expense' || entry.type === 'jar_withdraw') amount = `-${amount}`
+      else if (entry.type === 'income' || entry.type === 'jar_add') amount = `+${amount}`
       else if (entry.type === 'adjustment') {
         const delta = entry.delta ?? 0
         amount = `${delta < 0 ? '-' : '+'}${formatPeso(Math.abs(delta))}`
@@ -394,7 +395,9 @@ export function HomeScreen() {
                     {row.label}
                   </span>
                 </span>
-                <span className="shrink-0 text-right font-mono text-base tabular-nums text-fg">
+                <span
+                  className={`shrink-0 text-right font-mono text-base tabular-nums ${amountTone(row.amount)}`}
+                >
                   {row.amount}
                 </span>
               </li>
