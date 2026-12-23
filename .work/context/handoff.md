@@ -63,3 +63,8 @@
 
 ## T033 green and red entry rows (2026-12-23)
 - Files: components/amount-tone.ts (`amountHighlight`), index.css (`bad-bright`), HomeScreen, ActivityScreen, AccountDetailScreen, ui-spec.md. Replaces T032's text-only rule.
+
+## T034 login screen first, no popups while using the app (2026-12-23)
+- Files: new screens/LoginScreen.tsx (RequireLogin), App.tsx, SettingsScreen.tsx, sync/google.ts, sync-engine.ts, use-sync.ts, SyncStatusDot.tsx and tests; frontend/README.md.
+- Only a sign-in button opens Google. The token stays in memory (about 1 hour), so a reload shows the login screen; expiry mid-session only pauses sync.
+- Not verified: a real Google login (needs the owner's account).

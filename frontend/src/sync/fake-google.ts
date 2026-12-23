@@ -11,6 +11,8 @@ export interface FakeGoogle {
   unauthorizedNext: number
   /** Make every call fail as if offline. */
   offline: boolean
+  /** The account the Drive "about" call reports. */
+  email: string
 }
 
 function json(body: unknown, status = 200): Response {
@@ -33,6 +35,7 @@ export function createFakeGoogle(email = 'owner@example.com'): FakeGoogle {
     requests: [],
     unauthorizedNext: 0,
     offline: false,
+    email,
     fetch: async (input, init) => {
       if (fake.offline) throw new TypeError('Failed to fetch')
       const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
@@ -45,7 +48,7 @@ export function createFakeGoogle(email = 'owner@example.com'): FakeGoogle {
       const body = init?.body ? JSON.parse(String(init.body)) : undefined
       const path = decodeURIComponent(url.pathname)
 
-      if (path === '/drive/v3/about') return json({ user: { emailAddress: email } })
+      if (path === '/drive/v3/about') return json({ user: { emailAddress: fake.email } })
       if (path === '/drive/v3/files') return json({ files: fake.sheetId ? [{ id: fake.sheetId }] : [] })
 
       if (path === '/v4/spreadsheets' && method === 'POST') {
@@ -114,17 +117,25 @@ export interface FakeGis {
   oauth2: GisOauth2
   prompts: (string | undefined)[]
   revoked: string[]
+  /** How the next popups end: granted, a GIS error type, or no callback at all. */
+  outcome: 'grant' | 'popup_closed' | 'popup_failed_to_open' | 'silent'
 }
 
-/** Install a GIS stub on window.google that grants a token immediately. */
+/** Install a GIS stub on window.google that grants a token immediately unless told otherwise. */
 export function installFakeGis(): FakeGis {
   const fakeGis: FakeGis = {
     prompts: [],
     revoked: [],
+    outcome: 'grant',
     oauth2: {
       initTokenClient: (config) => ({
         requestAccessToken: (overrides) => {
           fakeGis.prompts.push(overrides?.prompt)
+          if (fakeGis.outcome === 'silent') return
+          if (fakeGis.outcome !== 'grant') {
+            config.error_callback?.({ type: fakeGis.outcome })
+            return
+          }
           const response: GisTokenResponse = {
             access_token: `token-${fakeGis.prompts.length}`,
             expires_in: 3600,

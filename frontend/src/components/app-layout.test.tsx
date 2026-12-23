@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import App from '../App'
 import { db } from '../data/db'
 import { upsert } from '../data/repo'
@@ -11,12 +11,15 @@ async function seedSetupDone() {
 }
 
 beforeEach(async () => {
+  // These tests are about the shell, so a developer's .env must not put the login screen in front.
+  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
   await Promise.all(db.tables.map((table) => table.clear()))
   await seedSetupDone()
 })
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllEnvs()
 })
 
 describe('AppLayout navigation shell', () => {

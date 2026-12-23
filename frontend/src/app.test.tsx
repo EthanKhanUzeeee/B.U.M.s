@@ -13,12 +13,15 @@ async function seedSetupDone() {
 }
 
 beforeEach(async () => {
+  // These tests are about the shell, so a developer's .env must not put the login screen in front.
+  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
   await Promise.all(db.tables.map((table) => table.clear()))
 })
 
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  vi.unstubAllEnvs()
 })
 
 describe('App shell', () => {

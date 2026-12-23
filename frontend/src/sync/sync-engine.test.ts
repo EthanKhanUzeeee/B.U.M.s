@@ -3,9 +3,17 @@ import { db } from '../data/db'
 import { addEntry, upsert } from '../data/repo'
 import { STORAGE_KEYS } from './config'
 import { createFakeGoogle, installFakeGis, removeFakeGis, type FakeGoogle, type FakeGis } from './fake-google'
-import { resetGoogleAuthForTests } from './google'
+import { requestSignInToken, resetGoogleAuthForTests } from './google'
 import { headerRow, toCells } from './rows'
-import { countPending, getSyncStatus, resetSyncForTests, signIn, signOut, syncNow } from './sync-engine'
+import {
+  countPending,
+  getSyncStatus,
+  resetSyncForTests,
+  signIn,
+  signOut,
+  startSync,
+  syncNow,
+} from './sync-engine'
 
 let google: FakeGoogle
 let gis: FakeGis
@@ -14,9 +22,11 @@ async function seedCategory(id = 'cat-1', updatedAt?: string) {
   return upsert('categories', { id, name: 'Lunch', emoji: '🍱', kind: 'need', archived: false, updatedAt })
 }
 
-function signedIn() {
+/** A linked device whose user has tapped sign-in on this page load. */
+async function signedIn() {
   window.localStorage.setItem(STORAGE_KEYS.email, 'owner@example.com')
   resetSyncForTests()
+  await requestSignInToken()
 }
 
 beforeEach(async () => {
@@ -38,7 +48,7 @@ afterEach(() => {
 
 describe('push', () => {
   test('creates the sheet with contract headers, appends unsynced rows and marks them synced', async () => {
-    signedIn()
+    await signedIn()
     await seedCategory()
     await addEntry({ type: 'expense', amount: 7500, accountId: 'acc-1', categoryId: 'cat-1' })
     expect(await countPending()).toBe(2)
@@ -55,11 +65,12 @@ describe('push', () => {
     expect(await countPending()).toBe(0)
     expect(getSyncStatus()).toMatchObject({ phase: 'idle', email: 'owner@example.com' })
     expect(getSyncStatus().lastSyncedAt).not.toBeNull()
-    expect(gis.prompts).toEqual([''])
+    // Only the sign-in tap asked Google; the sync itself did not.
+    expect(gis.prompts).toEqual(['select_account'])
   })
 
   test('updates the row whose id matches instead of appending a duplicate', async () => {
-    signedIn()
+    await signedIn()
     await seedCategory()
     await syncNow()
     const row = await db.categories.get('cat-1')
@@ -74,7 +85,7 @@ describe('push', () => {
   })
 
   test('finds an existing sheet instead of creating a second one', async () => {
-    signedIn()
+    await signedIn()
     google.sheetId = 'sheet-1'
     google.tabs.set('accounts', [headerRow('accounts')])
     google.tabs.set('categories', [headerRow('categories')])
@@ -91,7 +102,7 @@ describe('push', () => {
 
 describe('pull', () => {
   test('applies newer remote rows, ignores older ones and never deletes local rows', async () => {
-    signedIn()
+    await signedIn()
     await seedCategory('cat-old', '2026-12-13T20:00:00+08:00')
     await seedCategory('cat-new', '2026-12-13T20:00:00+08:00')
     await seedCategory('cat-local-only', '2026-12-13T20:00:00+08:00')
@@ -131,7 +142,7 @@ describe('pull', () => {
   })
 
   test('skips and counts malformed remote rows', async () => {
-    signedIn()
+    await signedIn()
     await syncNow()
     google.tabs.get('jars')!.push(['jar-bad', 'Bad', '🫙', 12.5, '', '', false, '2026-12-14T09:00:00+08:00'])
     google.tabs.get('entries')!.push(['ent-bad', 'gift', 100])
@@ -148,7 +159,7 @@ describe('pull', () => {
 
 describe('deleted jars', () => {
   test('extends an old jars header and keeps a deleted jar deleted after push and pull', async () => {
-    signedIn()
+    await signedIn()
     google.sheetId = 'sheet-1'
     google.tabs.set('jars', [
       headerRow('jars').slice(0, 8),
@@ -174,7 +185,7 @@ describe('deleted jars', () => {
 
 describe('failures and coalescing', () => {
   test('offline leaves rows unsynced without throwing, then the next trigger pushes them', async () => {
-    signedIn()
+    await signedIn()
     await seedCategory()
     google.offline = true
 
@@ -187,8 +198,8 @@ describe('failures and coalescing', () => {
     expect(await countPending()).toBe(0)
   })
 
-  test('a 401 re-requests the token once and retries', async () => {
-    signedIn()
+  test('a 401 never opens Google; rows wait until the user signs in again', async () => {
+    await signedIn()
     await seedCategory()
     await syncNow()
     expect(gis.prompts).toHaveLength(1)
@@ -197,12 +208,17 @@ describe('failures and coalescing', () => {
     google.unauthorizedNext = 1
     await syncNow()
 
-    expect(gis.prompts).toEqual(['', ''])
+    expect(gis.prompts).toHaveLength(1)
+    expect(getSyncStatus().phase).toBe('needs-auth')
+    expect(await countPending()).toBe(1)
+
+    await signIn()
+    expect(gis.prompts).toEqual(['select_account', 'select_account'])
     expect(await countPending()).toBe(0)
   })
 
   test('two 401s in a row ask the user to sign in again and keep rows unsynced', async () => {
-    signedIn()
+    await signedIn()
     await seedCategory()
     google.unauthorizedNext = 2
 
@@ -213,7 +229,7 @@ describe('failures and coalescing', () => {
   })
 
   test('concurrent sync calls are coalesced', async () => {
-    signedIn()
+    await signedIn()
     await seedCategory()
 
     const first = syncNow()
@@ -229,6 +245,112 @@ describe('failures and coalescing', () => {
     await seedCategory()
     await expect(syncNow()).resolves.toBeNull()
     expect(google.requests).toHaveLength(0)
+  })
+})
+
+describe('no popups outside a sign-in tap', () => {
+  test('without a token, sync asks for sign-in and keeps rows pending', async () => {
+    window.localStorage.setItem(STORAGE_KEYS.email, 'owner@example.com')
+    resetSyncForTests()
+    await seedCategory()
+
+    await expect(syncNow()).resolves.toBeNull()
+
+    expect(getSyncStatus().phase).toBe('needs-auth')
+    expect(await countPending()).toBe(1)
+    expect(gis.prompts).toHaveLength(0)
+    expect(google.requests).toHaveLength(0)
+  })
+
+  test('start, focus, visible, online and local writes never call requestAccessToken', async () => {
+    window.localStorage.setItem(STORAGE_KEYS.email, 'owner@example.com')
+    resetSyncForTests()
+    const stop = startSync()
+
+    for (const fire of [
+      () => window.dispatchEvent(new Event('focus')),
+      () => document.dispatchEvent(new Event('visibilitychange')),
+      () => window.dispatchEvent(new Event('online')),
+    ]) {
+      await syncNow()
+      fire()
+      await vi.waitFor(() => expect(getSyncStatus().phase).toBe('needs-auth'))
+    }
+    window.dispatchEvent(new Event('offline'))
+    await seedCategory()
+    // The write trigger is debounced by 2 s; it is what turns "offline" back into "needs-auth".
+    await vi.waitFor(() => expect(getSyncStatus().phase).toBe('needs-auth'), { timeout: 4000 })
+    stop()
+
+    expect(gis.prompts).toHaveLength(0)
+    expect(await countPending()).toBe(1)
+  }, 10_000)
+})
+
+describe('account check', () => {
+  async function linkedDevice() {
+    await seedCategory()
+    await signIn()
+    resetSyncForTests()
+    resetGoogleAuthForTests()
+    await upsert('categories', { ...(await db.categories.get('cat-1'))!, name: 'Edited' })
+    google.requests.length = 0
+  }
+
+  test('the same account keeps the sheet id and does not re-queue every row', async () => {
+    await seedCategory('cat-2')
+    await linkedDevice()
+
+    await expect(signIn()).resolves.toBeNull()
+
+    expect(google.requests.some((r) => r.path === '/drive/v3/files')).toBe(false)
+    expect(window.localStorage.getItem(STORAGE_KEYS.sheetId)).toBe('sheet-1')
+    expect(await countPending()).toBe(0)
+  })
+
+  test('a different account is revoked and nothing is synced or relinked', async () => {
+    await linkedDevice()
+    google.email = 'someone-else@example.com'
+
+    const signingIn = signIn()
+    // Closing the popup fires focus while the account is still being checked.
+    const racing = syncNow()
+
+    await expect(signingIn).resolves.toBe(
+      'This device uses owner@example.com. Sign in with that account.',
+    )
+    await racing
+    expect(gis.revoked).toHaveLength(1)
+    expect(google.requests.map((r) => r.path)).toEqual(['/drive/v3/about'])
+    expect(getSyncStatus()).toMatchObject({ email: 'owner@example.com', unlocked: false })
+    expect(window.localStorage.getItem(STORAGE_KEYS.sheetId)).toBe('sheet-1')
+    expect(await countPending()).toBe(1)
+
+    await syncNow()
+    expect(google.requests).toHaveLength(1)
+  })
+
+  test('a failed email lookup is a failed login when an email is linked', async () => {
+    await linkedDevice()
+    google.offline = true
+
+    await expect(signIn()).resolves.toMatch(/Could not check which Google account/)
+
+    google.offline = false
+    await syncNow()
+    expect(google.requests).toHaveLength(0)
+    expect(getSyncStatus().unlocked).toBe(false)
+    expect(await countPending()).toBe(1)
+  })
+
+  test('a linked label that is not an email accepts any account and is replaced', async () => {
+    window.localStorage.setItem(STORAGE_KEYS.email, 'your Google account')
+    resetSyncForTests()
+    google.email = 'new@example.com'
+
+    await expect(signIn()).resolves.toBeNull()
+
+    expect(window.localStorage.getItem(STORAGE_KEYS.email)).toBe('new@example.com')
   })
 })
 

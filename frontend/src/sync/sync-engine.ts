@@ -9,7 +9,13 @@ import {
   writeStored,
 } from './config'
 import { AuthRequiredError, GoogleApiError, NetworkError } from './errors'
-import { loadGis, requestSignInToken, revokeAccessToken } from './google'
+import {
+  clearAccessToken,
+  hasAccessToken,
+  loadGis,
+  requestSignInToken,
+  revokeAccessToken,
+} from './google'
 import {
   SYNC_TABLES,
   fromCells,
@@ -42,6 +48,8 @@ export interface SyncStatus {
   /** Remote rows that failed validation in the last pull. */
   skipped: number
   online: boolean
+  /** This page load passed the login screen (signed in, or chose to continue offline). */
+  unlocked: boolean
 }
 
 export interface SyncResult {
@@ -61,6 +69,7 @@ function initialStatus(): SyncStatus {
     message: null,
     skipped: 0,
     online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    unlocked: false,
   }
 }
 
@@ -243,9 +252,16 @@ function describeError(error: unknown): Partial<SyncStatus> {
 }
 
 async function runSync(): Promise<SyncResult | null> {
-  if (!isSyncConfigured() || !status.email) return null
+  // While a sign-in is being checked, its token may belong to the wrong account: do not use it.
+  if (!isSyncConfigured() || !status.email || pendingLink) return null
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     setStatus({ phase: 'offline', online: false, message: null })
+    return null
+  }
+  if (!hasAccessToken()) {
+    // Keep a failed sign-in's explanation on screen instead of replacing it with the generic one.
+    const message = status.phase === 'needs-auth' ? status.message : new AuthRequiredError().message
+    setStatus({ phase: 'needs-auth', message })
     return null
   }
   setStatus({ phase: 'syncing', message: null })
@@ -286,27 +302,68 @@ export function syncNow(): Promise<SyncResult | null> {
   return inflight
 }
 
-/** Interactive sign-in from the Settings button, then a first sync. */
-export async function signIn(): Promise<void> {
-  if (!isSyncConfigured()) return
+let pendingLink: Promise<string | null> | null = null
+
+/** Ask Google for a token and accept it only for this device's account. Returns why it failed. */
+async function linkAccount(): Promise<string | null> {
   try {
     await requestSignInToken()
-    // Previous account's sheet must not receive this account's data.
-    writeStored(STORAGE_KEYS.sheetId, null)
     let email: string | null = null
     try {
       email = await fetchAccountEmail()
     } catch {
       email = null
     }
+    // A label without "@" means Google never told us the address, so any account may replace it.
+    const linked = status.email?.includes('@') ? status.email : null
+    if (linked && !email) {
+      clearAccessToken()
+      throw new AuthRequiredError('Could not check which Google account this is. Try again.')
+    }
+    if (linked && email && email.toLowerCase() !== linked.toLowerCase()) {
+      await revokeAccessToken()
+      throw new AuthRequiredError(`This device uses ${linked}. Sign in with that account.`)
+    }
+    // Previous account's sheet must not receive this account's data.
+    if (!linked) writeStored(STORAGE_KEYS.sheetId, null)
     const label = email ?? 'your Google account'
     writeStored(STORAGE_KEYS.email, label)
     setStatus({ email: label, phase: 'idle', message: null })
+    return null
   } catch (error) {
-    setStatus(describeError(error))
-    return
+    const change = describeError(error)
+    setStatus(change)
+    return change.message ?? 'Google sign-in failed. Try again.'
   }
-  await syncNow()
+}
+
+/**
+ * Interactive sign-in from a button tap, then a sync. A device with finished setup opens right away;
+ * a new one waits for the first sync so existing data shows instead of Setup.
+ * Returns null on success, otherwise the message to show.
+ */
+export async function signIn(): Promise<string | null> {
+  if (!isSyncConfigured()) return null
+  pendingLink ??= linkAccount().finally(() => {
+    pendingLink = null
+  })
+  const failure = await pendingLink
+  if (failure) return failure
+  const settings = await db.settings.get('settings')
+  if (settings?.setupDone === true) {
+    // Unlock once only: a late second unlock would reopen the app after a quick Sign out.
+    setStatus({ unlocked: true })
+    void syncNow()
+  } else {
+    await syncNow()
+    setStatus({ unlocked: true })
+  }
+  return null
+}
+
+/** Open the app without Google for this page load; the login screen offers this only offline. */
+export function continueOffline(): void {
+  setStatus({ unlocked: true })
 }
 
 /** Revoke the token and forget the link; local data and pending rows stay on the device. */
@@ -315,7 +372,14 @@ export async function signOut(): Promise<void> {
   writeStored(STORAGE_KEYS.email, null)
   writeStored(STORAGE_KEYS.sheetId, null)
   writeStored(STORAGE_KEYS.lastSyncedAt, null)
-  setStatus({ email: null, phase: 'idle', lastSyncedAt: null, message: null, skipped: 0 })
+  setStatus({
+    email: null,
+    phase: 'idle',
+    lastSyncedAt: null,
+    message: null,
+    skipped: 0,
+    unlocked: false,
+  })
 }
 
 /**
@@ -372,6 +436,7 @@ export function startSync(): () => void {
 export function resetSyncForTests(): void {
   inflight = null
   rerun = false
+  pendingLink = null
   status = initialStatus()
   for (const listener of listeners) listener()
 }

@@ -111,7 +111,7 @@ function getTokenClient(oauth2: GisOauth2): GisTokenClient {
       current?.reject(
         new AuthRequiredError(
           error.type === 'popup_failed_to_open'
-            ? 'The Google popup was blocked. Tap Sync now to sign in again.'
+            ? 'The Google popup was blocked. Allow popups, then try again.'
             : 'Google sign-in was cancelled.',
         ),
       )
@@ -120,46 +120,45 @@ function getTokenClient(oauth2: GisOauth2): GisTokenClient {
   return tokenClient
 }
 
-function requestToken(prompt: string): Promise<string> {
-  if (inflight) return inflight
-  inflight = (async () => {
-    const oauth2 = await loadGis()
+function openPopup(oauth2: GisOauth2): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
     const client = getTokenClient(oauth2)
-    return new Promise<string>((resolve, reject) => {
-      const timer = window.setTimeout(() => {
-        waiter = null
-        reject(new AuthRequiredError('Google sign-in timed out.'))
-      }, TOKEN_TIMEOUT_MS)
-      waiter = {
-        resolve: (token) => {
-          window.clearTimeout(timer)
-          resolve(token)
-        },
-        reject: (error) => {
-          window.clearTimeout(timer)
-          reject(error)
-        },
-      }
-      client.requestAccessToken({ prompt })
-    })
-  })().finally(() => {
-    inflight = null
+    const timer = window.setTimeout(() => {
+      waiter = null
+      reject(new AuthRequiredError('Google sign-in timed out.'))
+    }, TOKEN_TIMEOUT_MS)
+    waiter = {
+      resolve: (token) => {
+        window.clearTimeout(timer)
+        resolve(token)
+      },
+      reject: (error) => {
+        window.clearTimeout(timer)
+        reject(error)
+      },
+    }
+    client.requestAccessToken({ prompt: 'select_account' })
   })
-  return inflight
 }
 
 /**
- * Return a valid in-memory access token. Without one, ask GIS silently (`prompt: ''`), which
- * succeeds without UI once the user has consented.
+ * Return the in-memory access token, never opening a Google window: background sync uses this, and
+ * only a tap on a sign-in button may ask Google for a new token.
  */
 export function getAccessToken(): Promise<string> {
   if (accessToken && Date.now() < accessToken.expiresAt) return Promise.resolve(accessToken.value)
-  return requestToken('')
+  return Promise.reject(new AuthRequiredError())
 }
 
 /** Interactive sign-in from a button tap: lets the user pick the account and consent. */
 export function requestSignInToken(): Promise<string> {
-  return requestToken('select_account')
+  if (inflight) return inflight
+  const ready = currentOauth2()
+  // With GIS already loaded the popup opens inside the tap; browsers block popups opened later.
+  inflight = (ready ? openPopup(ready) : loadGis().then(openPopup)).finally(() => {
+    inflight = null
+  })
+  return inflight
 }
 
 /** Forget the token so the next call re-requests it (after a 401). */

@@ -121,6 +121,13 @@ function formatSyncedAt(iso: string | null): string {
 function GoogleSyncSection() {
   const status = useSyncStatus()
   const pending = usePendingCount()
+  const [signingIn, setSigningIn] = useState(false)
+
+  async function signInAgain() {
+    setSigningIn(true)
+    await signIn()
+    setSigningIn(false)
+  }
 
   if (!isSyncConfigured()) {
     return (
@@ -180,14 +187,25 @@ function GoogleSyncSection() {
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={primaryButtonClass}
-            disabled={syncing}
-            onClick={() => void syncNow()}
-          >
-            {syncing ? 'Syncing…' : 'Sync now'}
-          </button>
+          {status.phase === 'needs-auth' ? (
+            <button
+              type="button"
+              className={primaryButtonClass}
+              disabled={signingIn}
+              onClick={() => void signInAgain()}
+            >
+              {signingIn ? 'Signing in…' : 'Sign in again'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={primaryButtonClass}
+              disabled={syncing}
+              onClick={() => void syncNow()}
+            >
+              {syncing ? 'Syncing…' : 'Sync now'}
+            </button>
+          )}
           <button type="button" className={secondaryButtonClass} onClick={() => void signOut()}>
             Sign out
           </button>

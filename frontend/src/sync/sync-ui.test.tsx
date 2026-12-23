@@ -1,11 +1,13 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { db } from '../data/db'
 import { upsert } from '../data/repo'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { STORAGE_KEYS } from './config'
-import { resetSyncForTests } from './sync-engine'
+import { installFakeGis, removeFakeGis } from './fake-google'
+import { resetGoogleAuthForTests } from './google'
+import { resetSyncForTests, syncNow } from './sync-engine'
 import { SyncStatusDot } from './SyncStatusDot'
 import { syncDotState } from './use-sync'
 
@@ -26,6 +28,8 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup()
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+  removeFakeGis()
 })
 
 describe('Google sync settings', () => {
@@ -40,6 +44,27 @@ describe('Google sync settings', () => {
     vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client.apps.googleusercontent.com')
     renderSettings()
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument()
+  })
+
+  test('without a token shows Sign in again in place of Sync now, and it asks Google once', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client.apps.googleusercontent.com')
+    window.localStorage.setItem(STORAGE_KEYS.email, 'owner@example.com')
+    resetSyncForTests()
+    resetGoogleAuthForTests()
+    const gis = installFakeGis()
+    gis.outcome = 'popup_closed'
+    renderSettings()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sync now' }))
+    const again = await screen.findByRole('button', { name: 'Sign in again' })
+    expect(screen.queryByRole('button', { name: 'Sync now' })).not.toBeInTheDocument()
+    expect(gis.prompts).toHaveLength(0)
+
+    fireEvent.click(again)
+    expect(await screen.findByText('Google sign-in was cancelled.')).toBeInTheDocument()
+    await syncNow()
+    expect(gis.prompts).toEqual(['select_account'])
+    expect(screen.getByRole('button', { name: 'Sign in again' })).toBeEnabled()
   })
 
   test('signed in shows the email, last synced, pending count, Sync now and Sign out', async () => {
@@ -63,6 +88,24 @@ describe('sync status dot', () => {
     expect(syncDotState(true, 0).label).toBe('Synced')
     expect(syncDotState(true, 3).label).toBe('3 waiting to sync')
     expect(syncDotState(false, 3).label).toBe('Offline')
+    expect(syncDotState(true, 0, true).label).toBe('Sign in to sync')
+    expect(syncDotState(false, 0, true).label).toBe('Offline')
+  })
+
+  test('reads Sign in to sync once a sync finds no token', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client.apps.googleusercontent.com')
+    window.localStorage.setItem(STORAGE_KEYS.email, 'owner@example.com')
+    resetSyncForTests()
+    resetGoogleAuthForTests()
+    render(
+      <MemoryRouter>
+        <SyncStatusDot />
+      </MemoryRouter>,
+    )
+
+    await syncNow()
+
+    expect(await screen.findByRole('link', { name: 'Sign in to sync' })).toBeInTheDocument()
   })
 
   test('links to settings with an accessible label', async () => {

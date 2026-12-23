@@ -3,9 +3,10 @@ import { syncDotState, usePendingCount, useSyncStatus } from './use-sync'
 
 /** Small sync indicator for the top-right of the app frame; tapping opens Settings. */
 export function SyncStatusDot() {
-  const { online } = useSyncStatus()
+  const { online, email, phase } = useSyncStatus()
   const pending = usePendingCount()
-  const { label, dotClass } = syncDotState(online, pending)
+  const needsSignIn = email !== null && phase === 'needs-auth'
+  const { label, dotClass } = syncDotState(online, pending, needsSignIn)
 
   return (
     <Link

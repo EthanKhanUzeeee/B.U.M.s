@@ -32,7 +32,7 @@ pnpm check
 
 ## How it works
 
-Every entry is saved to IndexedDB on the device first, so logging works offline. Balances are calculated from the ledger, never stored. Signing in with Google (Settings > Google sync) syncs the data to a "BUMs Data" sheet in your Drive, so your phone and laptop share it. Sync runs when the app opens, when you come back to it, when you reconnect, 2 seconds after any change, and when you tap Sync now. Changes made offline wait on the device (the pink dot top-right shows how many) and upload later. Sync never deletes rows on either side; when both sides changed a row, the newer change wins.
+Every entry is saved to IndexedDB on the device first, so logging works offline. Balances are calculated from the ledger, never stored. With a client ID set, the app opens on a Google login screen, again after every reload or reopen; offline you can tap "Continue offline". Only a tap on a sign-in button opens Google: after about an hour sync pauses ("Sign in to sync") until you tap Settings > "Sign in again". Logging in syncs the data to a "BUMs Data" sheet in your Drive, so your phone and laptop share it. Sync runs when the app opens, when you come back to it, when you reconnect, 2 seconds after any change, and when you tap Sync now. Changes made offline wait on the device (the pink dot top-right shows how many) and upload later. Sync never deletes rows on either side; when both sides changed a row, the newer change wins.
 
 ## Settings (.env)
 
@@ -50,7 +50,7 @@ Live: https://bums-kvfg.onrender.com (Render static site `bums`, root `render.ya
 
 - **Google sign-in popup closes with an error:** your current URL is not in the OAuth client's Authorized JavaScript origins.
 - **Settings says "Add VITE_GOOGLE_CLIENT_ID to .env":** copy `.env.example` to `.env`, paste your client ID, then restart `pnpm dev`.
-- **"The Google popup was blocked":** allow popups for this site, then tap Sync now.
-- **Pink dot stays on ("N waiting to sync"):** you are signed out or offline. Open Settings and tap Sign in with Google or Sync now. Nothing is lost while it waits.
+- **"The Google popup was blocked":** allow popups for this site, then tap the sign-in button again.
+- **Pink dot stays on ("N waiting to sync"):** your sign-in expired or you are offline. Open Settings and tap Sign in again or Sync now. Nothing is lost while it waits.
 - **"rows in the sheet could not be read":** a cell in the BUMs Data sheet was edited by hand into an invalid value (for example a decimal amount). Fix or delete that row in the sheet; BUMs skips it until then.
 - **Old version keeps showing:** the PWA caches files; close every BUMs tab and reopen it.

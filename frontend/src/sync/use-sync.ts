@@ -24,8 +24,13 @@ export function pendingLabel(count: number): string {
 }
 
 /** Dot colour and accessible label for the AppLayout sync indicator. */
-export function syncDotState(online: boolean, pending: number): { label: string; dotClass: string } {
+export function syncDotState(
+  online: boolean,
+  pending: number,
+  needsSignIn = false,
+): { label: string; dotClass: string } {
   if (!online) return { label: 'Offline', dotClass: 'bg-mist ring-1 ring-ink/25' }
+  if (needsSignIn) return { label: 'Sign in to sync', dotClass: 'bg-warn' }
   if (pending > 0) return { label: pendingLabel(pending), dotClass: 'bg-pink' }
   return { label: 'Synced', dotClass: 'bg-ink' }
 }
