@@ -11,7 +11,7 @@
   - `fg` #F5F5F7 text (secondary `fg/60`, muted `fg/40`) · `line` = `fg/10` hairlines.
   - `pink` #DF3EB8 — the only accent: + Add / main action, progress fills, one highlight per screen. Never small text, never gradient.
   - `block` #E6E6E8 light-grey color block (ink text) for jars, with `pink` and `canvas`+hairline blocks.
-  - `ink` #111111 text on light blocks. Status dots: `ok` #3FB37F, `warn` #E0A33A, `bad` #E5484D (dot + text only). Signed amounts: `+` in `ok`, `−` in `bad`, unsigned in `fg` via `amountTone` (owner, 2026-12-23).
+  - `ink` #111111 text on light blocks. Status dots: `ok` #3FB37F, `warn` #E0A33A, `bad` #E5484D (dot + text only). Signed entry rows: whole row tinted 15% `ok` for `+`, 15% `bad` for `−`, none if unsigned (`amountHighlight`); amount text `ok`, `bad-bright` #FF7A7F or `fg` (`amountTone`) (owner, 2026-12-23).
   - Retired: `plum`, `blush`, `mist`, `white` backgrounds.
 - Shape: tiles `rounded-[20px]` (16 on small tiles), inputs/buttons 12px, chips and nav pills full. No shadows: depth = canvas → tile → raised. Tiles filled, no border; inputs, lists and dividers 1px `line`.
 - Icons: drawn SVG only, outline, 1.5px stroke, 20px (24 in nav), `currentColor`. Interface icons from `Icons.tsx`; accounts, categories, jars and one-tap items use `<ItemIcon>` and are chosen with `<IconPicker>`. No emoji anywhere (owner, 2026-12-23).

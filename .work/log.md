@@ -163,3 +163,4 @@
 2026-12-23 17:31 | T030 | hub | pass | claude-builder (medium), reviewer PASS, tests 232/232, browser ok
 2026-12-23 17:31 | T031 | hub | pass | claude-builder (medium), reviewer PASS, tests 232/232, browser ok
 2026-12-23 18:21 | T032 | hub | pass | green/red signed amounts, reviewer PASS, tests 236/236, browser ok
+2026-12-23 18:27 | T033 | hub | pass | whole entry rows tinted green/red, reviewer PASS, tests 236/236, browser ok

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { amountTone } from '../components/amount-tone'
+import { amountHighlight, amountTone } from '../components/amount-tone'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
 import {
@@ -451,6 +451,7 @@ export function AccountDetailScreen() {
               return (
                 <StackCard
                   key={entry.id}
+                  className={amountHighlight(formatSignedPeso(impact))}
                   tone={meta.tone}
                   icon={meta.icon}
                   label={label}

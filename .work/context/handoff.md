@@ -60,3 +60,6 @@
 ## T032 green and red amounts (2026-12-23)
 - Files: new components/amount-tone.ts; HomeScreen, ActivityScreen, AccountDetailScreen; ui-spec.md.
 - Preview tip: opening http://localhost:5173 can open a Google sign-in window that blocks browser tools (that address is linked to Google). Test on http://[::1]:5173, which has its own sample data.
+
+## T033 green and red entry rows (2026-12-23)
+- Files: components/amount-tone.ts (`amountHighlight`), index.css (`bad-bright`), HomeScreen, ActivityScreen, AccountDetailScreen, ui-spec.md. Replaces T032's text-only rule.

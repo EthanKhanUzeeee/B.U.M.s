@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { amountTone } from '../components/amount-tone'
+import { amountHighlight, amountTone } from '../components/amount-tone'
 import { EntryForm } from '../components/AddSheet'
 import {
   formatDayHeading,
@@ -392,7 +392,7 @@ export function ActivityScreen() {
                       key={entry.id}
                       type="button"
                       onClick={() => setSelected(entry)}
-                      className="flex h-14 w-full cursor-pointer items-center gap-3 border-b border-fg/10 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-raised active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+                      className={`flex h-14 w-full cursor-pointer items-center gap-3 border-b border-fg/10 px-3 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-raised active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink ${amountHighlight(view.amount)}`}
                     >
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center text-fg/60">
                         {view.icon}

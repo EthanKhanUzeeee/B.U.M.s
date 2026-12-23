@@ -16,6 +16,7 @@
   --color-ok: #3fb37f;
   --color-warn: #e0a33a;
   --color-bad: #e5484d;
+  --color-bad-bright: #ff7a7f; /* red text on a red-tinted row, where `bad` is too dark to read */
   /* Text on light blocks (the spec's `ink`); the name `ink` is bridged below until T025. */
   --color-block-ink: #111111;
 

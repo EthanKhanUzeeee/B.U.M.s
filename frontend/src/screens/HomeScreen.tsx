@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { amountTone } from '../components/amount-tone'
+import { amountHighlight, amountTone } from '../components/amount-tone'
 import { BigAmount } from '../components/BigAmount'
 import { IconPicker } from '../components/IconPicker'
 import { ItemIcon } from '../components/ItemIcon'
@@ -386,7 +386,10 @@ export function HomeScreen() {
         ) : (
           <ul className="border-t border-fg/10">
             {recent.map((row) => (
-              <li key={row.id} className="flex h-14 items-center gap-3 border-b border-fg/10">
+              <li
+                key={row.id}
+                className={`flex h-14 items-center gap-3 border-b border-fg/10 px-3 ${amountHighlight(row.amount)}`}
+              >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base leading-5 font-medium text-fg">
                     {row.name}
