@@ -619,6 +619,7 @@ export function SetupScreen() {
               value={jarDraft.emoji}
               onChange={(key) => setJarDraft((prev) => ({ ...prev, emoji: key }))}
               options={JAR_ICON_CHOICES}
+              expandable
             />
           </div>
         ) : null}

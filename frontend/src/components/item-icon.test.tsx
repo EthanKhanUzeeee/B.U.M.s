@@ -1,9 +1,15 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { IconPicker } from './IconPicker'
 import { ItemIcon } from './ItemIcon'
-import { ICON_KEYS, LEGACY_EMOJI, resolveIconKey, type IconKey } from './item-icons'
+import {
+  DEFAULT_ICON_KEYS,
+  ICON_KEYS,
+  LEGACY_EMOJI,
+  resolveIconKey,
+  type IconKey,
+} from './item-icons'
 
 afterEach(() => {
   cleanup()
@@ -67,5 +73,90 @@ describe('IconPicker', () => {
     fireEvent.keyDown(radio('Plane'), { key: 'ArrowRight' })
     expect(screen.queryByRole('radio', { name: 'Plane' })).toBeNull()
     expect(document.activeElement).toBe(radio('Lunch'))
+  })
+})
+
+describe('expandable IconPicker', () => {
+  const jarOptions: IconKey[] = [
+    'jar',
+    'plane',
+    'phone',
+    'home',
+    'graduation',
+    'gift',
+    'alert',
+    'beach',
+  ]
+  const count = () => screen.getAllByRole('radio').length
+  const more = () => screen.getByRole('button', { name: 'More icons' })
+  const fewer = () => screen.getByRole('button', { name: 'Fewer icons' })
+
+  function Expandable({ onSubmit }: { onSubmit?: () => void }) {
+    const [value, setValue] = useState('jar')
+    return (
+      <form onSubmit={onSubmit}>
+        <IconPicker
+          label="Icon"
+          value={value}
+          onChange={setValue}
+          options={jarOptions}
+          expandable
+        />
+      </form>
+    )
+  }
+
+  test('starts collapsed with the options and a tile outside the radios', () => {
+    render(<Expandable />)
+    expect(count()).toBe(8)
+    expect(more().getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByRole('radiogroup').contains(more())).toBe(false)
+  })
+
+  test('expands to every icon without duplicates and collapses again', () => {
+    render(<Expandable />)
+    fireEvent.click(more())
+    expect(count()).toBe(52)
+    expect(
+      new Set(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).size,
+    ).toBe(52)
+    expect(fewer().getAttribute('aria-expanded')).toBe('true')
+    expect(radio('Jar').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(fewer())
+    expect(count()).toBe(8)
+    expect(radio('Jar').getAttribute('aria-checked')).toBe('true')
+  })
+
+  test('keeps a newly chosen icon visible and selected after collapsing', () => {
+    render(<Expandable />)
+    fireEvent.click(more())
+    fireEvent.click(radio('Car'))
+    fireEvent.click(fewer())
+    expect(count()).toBe(9)
+    expect(screen.getAllByRole('radio')[0]).toBe(radio('Car'))
+    expect(radio('Car').getAttribute('aria-checked')).toBe('true')
+  })
+
+  test('arrow keys move through the expanded icons and keep focus', () => {
+    render(<Expandable />)
+    fireEvent.click(more())
+    fireEvent.keyDown(radio('Jar'), { key: 'ArrowLeft' })
+    expect(radio('Cake').getAttribute('aria-checked')).toBe('true')
+    expect(document.activeElement).toBe(radio('Cake'))
+  })
+
+  test('the tile never submits the form', () => {
+    const onSubmit = vi.fn()
+    render(<Expandable onSubmit={onSubmit} />)
+    fireEvent.click(more())
+    fireEvent.click(fewer())
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  test('the default picker still shows 28 icons and no tile', () => {
+    render(<Harness initial="lunch" />)
+    expect(DEFAULT_ICON_KEYS).toHaveLength(28)
+    expect(count()).toBe(28)
+    expect(screen.queryByRole('button', { name: 'More icons' })).toBeNull()
   })
 })

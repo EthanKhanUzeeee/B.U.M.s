@@ -128,7 +128,13 @@ function JarEditorForm({ jar, onClose, onSave, onArchive, onDelete }: JarEditorF
         </div>
       </div>
 
-      <IconPicker label="Icon" value={emoji} onChange={setEmoji} options={JAR_ICON_CHOICES} />
+      <IconPicker
+        label="Icon"
+        value={emoji}
+        onChange={setEmoji}
+        options={JAR_ICON_CHOICES}
+        expandable
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">

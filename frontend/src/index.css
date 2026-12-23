@@ -34,6 +34,11 @@ body,
   min-height: 100%;
 }
 
+/* Native scrollbars, date pickers and dropdowns follow the dark theme. */
+html {
+  color-scheme: dark;
+}
+
 body {
   @apply bg-canvas font-sans text-fg tabular-nums antialiased;
 }
