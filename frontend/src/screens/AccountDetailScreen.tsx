@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
 import {
@@ -11,12 +11,19 @@ import {
 } from '../components/Icons'
 import { ItemIcon } from '../components/ItemIcon'
 import { ScreenHeader } from '../components/ScreenHeader'
+import { Sheet } from '../components/Sheet'
 import { StackCard } from '../components/StackCard'
-import { accountBalance, liveEntries } from '../data/ledger'
+import { accountBalance, freeToSpend, liveEntries } from '../data/ledger'
 import { formatPeso } from '../data/money'
-import { addEntry, toLocalIso, upsert } from '../data/repo'
-import type { Category, Entry } from '../data/types'
-import { useAccounts, useCategories, useEntries } from '../hooks/useLiveData'
+import {
+  addEntry,
+  deleteAccount,
+  toLocalIso,
+  upsert,
+  type DeletedAccountSnapshot,
+} from '../data/repo'
+import type { Account, Category, Entry, Preset } from '../data/types'
+import { useAccounts, useCategories, useEntries, useJars, usePresets } from '../hooks/useLiveData'
 import { ACCOUNT_KIND_LABELS, formatLastChecked, parsePesoInput } from './accounts-helpers'
 
 function accountEntryImpact(entry: Entry, accountId: string): number {
@@ -103,19 +110,137 @@ function entryHeading(
   return { title: 'Entry', icon: <ActivityIcon className="h-5 w-5 shrink-0" />, tone: 'need' }
 }
 
+interface DeleteAccountFormProps {
+  account: Account
+  balance: number
+  freeAfter: number
+  others: Account[]
+  presets: Preset[]
+  onClose: () => void
+  onDeleted: (snapshot: DeletedAccountSnapshot) => void
+}
+
+function DeleteAccountForm({
+  account,
+  balance,
+  freeAfter,
+  others,
+  presets,
+  onClose,
+  onDeleted,
+}: DeleteAccountFormProps) {
+  const [choice, setChoice] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const moveTo = choice ?? others[0]?.id ?? null
+
+  async function handleDelete() {
+    if (saving) return
+    setError(null)
+    setSaving(true)
+    try {
+      onDeleted(await deleteAccount(account.id, moveTo))
+    } catch {
+      setError('Could not delete the account. Try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (!account.archived && others.length === 0) {
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-fg">This is your only account. Add another one first.</p>
+        {/* The sheet's own X is already named "Close". */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-h-[44px] w-full rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+        >
+          Close
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2 text-sm text-fg">
+        {!account.archived && balance !== 0 ? (
+          <p>
+            {formatPeso(balance)} leaves your Total balance. To keep it, transfer it to another
+            account first.
+          </p>
+        ) : null}
+        {freeAfter < 0 ? <p>Your jars will hold more than the money you have left.</p> : null}
+        <p>Past entries stay in Activity.</p>
+      </div>
+
+      {presets.length > 0 ? (
+        <label className="block space-y-2 text-sm text-fg">
+          <span className="block">
+            Move {presets.length} one-tap {presets.length === 1 ? 'button' : 'buttons'} to
+          </span>
+          <select
+            value={moveTo ?? ''}
+            onChange={(event) => setChoice(event.target.value)}
+            className="min-h-[44px] w-full rounded-[12px] border border-fg/10 bg-raised px-3 text-base text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+          >
+            {others.map((other) => (
+              <option key={other.id} value={other.id}>
+                {other.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+
+      {error ? (
+        <p role="alert" className="flex items-center gap-2 text-sm text-fg">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-bad" />
+          {error}
+        </p>
+      ) : null}
+
+      <div className="flex items-center gap-2 pt-2">
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={saving}
+          className="min-h-[44px] flex-1 rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={saving}
+          className="min-h-[44px] flex-1 rounded-[12px] bg-bad px-4 text-sm text-canvas transition duration-150 hover:opacity-90 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+        >
+          Delete account
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function AccountDetailScreen() {
   const { id } = useParams<{ id: string }>()
   const accounts = useAccounts()
   const entries = useEntries()
   const categories = useCategories()
+  const jars = useJars()
+  const presets = usePresets()
+  const navigate = useNavigate()
 
-  const account = accounts.find((item) => item.id === id)
+  const account = accounts.find((item) => item.id === id && item.deleted !== true)
 
   const [checking, setChecking] = useState(false)
   const [actualText, setActualText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   if (!account) {
     return (
@@ -340,6 +465,32 @@ export function AccountDetailScreen() {
           </div>
         )}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setDeleting(true)}
+        className="min-h-[44px] w-full rounded-[12px] px-4 text-sm text-bad transition duration-150 hover:bg-bad/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+      >
+        Delete account
+      </button>
+
+      <Sheet open={deleting} onClose={() => setDeleting(false)} title={`Delete ${account.name}?`}>
+        <DeleteAccountForm
+          account={account}
+          balance={currentBalance}
+          freeAfter={freeToSpend(
+            accounts.filter((item) => item.id !== account.id),
+            jars,
+            entries,
+          )}
+          others={accounts.filter((item) => item.id !== account.id && !item.archived)}
+          presets={presets.filter((item) => !item.archived && item.accountId === account.id)}
+          onClose={() => setDeleting(false)}
+          onDeleted={(snapshot) =>
+            navigate('/accounts', { replace: true, state: { deletedAccount: snapshot } })
+          }
+        />
+      </Sheet>
     </section>
   )
 }

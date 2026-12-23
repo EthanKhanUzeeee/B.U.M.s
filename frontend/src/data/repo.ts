@@ -220,3 +220,57 @@ export async function upsert(
     }
   }
 }
+
+export interface DeletedAccountSnapshot {
+  /** The account as it was before the delete. */
+  account: Account
+  /** One-tap buttons the delete moved off the account. */
+  presetIds: string[]
+  movedTo: string | null
+}
+
+/**
+ * Mark an account deleted and move its active one-tap buttons to another account. No row is removed
+ * and no entry is touched.
+ */
+export async function deleteAccount(
+  id: string,
+  movePresetsTo: string | null = null,
+): Promise<DeletedAccountSnapshot> {
+  return db.transaction('rw', db.accounts, db.presets, async () => {
+    const account = await db.accounts.get(id)
+    if (!account || account.deleted) {
+      throw new Error(`Account not found: ${id}`)
+    }
+    const others = (await db.accounts.toArray()).filter((a) => a.id !== id && !a.archived)
+    if (!account.archived && others.length === 0) {
+      throw new Error('Cannot delete the only account')
+    }
+    const presets = (await db.presets.toArray()).filter((p) => !p.archived && p.accountId === id)
+    const movedTo = presets.length > 0 ? movePresetsTo : null
+    if (presets.length > 0 && !others.some((a) => a.id === movedTo)) {
+      throw new Error('Choose another account for the one-tap buttons')
+    }
+
+    await upsert('accounts', { ...account, archived: true, deleted: true })
+    for (const preset of presets) {
+      await upsert('presets', { ...preset, accountId: movedTo as string })
+    }
+    return { account: { ...account }, presetIds: presets.map((p) => p.id), movedTo }
+  })
+}
+
+/**
+ * Undo deleteAccount. A one-tap button moved elsewhere since the delete stays where it was put.
+ */
+export async function restoreAccount(snapshot: DeletedAccountSnapshot): Promise<void> {
+  await db.transaction('rw', db.accounts, db.presets, async () => {
+    await upsert('accounts', { ...snapshot.account, deleted: false })
+    for (const presetId of snapshot.presetIds) {
+      const preset = await db.presets.get(presetId)
+      if (preset && preset.accountId === snapshot.movedTo) {
+        await upsert('presets', { ...preset, accountId: snapshot.account.id })
+      }
+    }
+  })
+}

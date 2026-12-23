@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
 import { IconPicker } from '../components/IconPicker'
@@ -7,8 +7,9 @@ import { ItemIcon } from '../components/ItemIcon'
 import { resolveIconKey } from '../components/item-icons'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { StackCard } from '../components/StackCard'
+import { UndoBar } from '../components/UndoBar'
 import { accountBalance, totalBalance } from '../data/ledger'
-import { upsert } from '../data/repo'
+import { restoreAccount, upsert, type DeletedAccountSnapshot } from '../data/repo'
 import type { AccountKind } from '../data/types'
 import { useAccounts, useEntries } from '../hooks/useLiveData'
 import {
@@ -23,6 +24,25 @@ export function AccountsScreen() {
   const navigate = useNavigate()
   const accounts = useAccounts()
   const entries = useEntries()
+  const location = useLocation()
+
+  const passed = (location.state as { deletedAccount?: DeletedAccountSnapshot } | null)
+    ?.deletedAccount
+  const [deleted, setDeleted] = useState(passed ?? null)
+  const dismissUndo = useCallback(() => setDeleted(null), [])
+
+  // Keep the snapshot only in component state so a refresh or going back cannot replay the toast.
+  useEffect(() => {
+    if (passed) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [passed, location.pathname, navigate])
+
+  async function handleUndo() {
+    if (!deleted) return
+    setDeleted(null)
+    await restoreAccount(deleted)
+  }
 
   const activeAccounts = accounts.filter((account) => !account.archived)
   const totalCentavos = totalBalance(accounts, entries)
@@ -237,6 +257,13 @@ export function AccountsScreen() {
           </button>
         </form>
       ) : null}
+
+      <UndoBar
+        open={deleted !== null}
+        message={deleted ? `Deleted ${deleted.account.name}` : ''}
+        onUndo={handleUndo}
+        onDismiss={dismissUndo}
+      />
     </section>
   )
 }

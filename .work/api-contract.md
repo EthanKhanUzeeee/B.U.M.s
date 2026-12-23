@@ -24,6 +24,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 | lastCheckedAt | string \| null | last balance check |
 | archived | boolean | |
 | updatedAt | string | |
+| deleted | boolean (optional) | last sheet column; missing means false. A deleted account also has archived = true; its row and entries are kept so sync cannot bring it back |
 
 ### categories
 | id | string | |

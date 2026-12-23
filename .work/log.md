@@ -151,3 +151,14 @@
 2026-12-23 17:14 | T029 | claude-builder | assumption | Delete confirm uses the live jar row, not the snapshot taken when the sheet opened.
 2026-12-23 17:14 | T029 | claude-builder | assumption | Delete failure message is: Could not delete the jar. Try again.
 2026-12-23 17:17 | T029 | hub | pass | claude-builder (medium), reviewer PASS, tests 196/196, browser 375/768/1440 ok
+2026-12-23 17:24 | T031 | claude-builder | ready | T031 built; lint, typecheck, item-icon tests 95/95; full check left to hub
+2026-12-23 17:24 | T031 | claude-builder | assumption | Radiogroup uses display:contents so the + tile shares the wrap row outside the group.
+2026-12-23 17:24 | T031 | claude-builder | assumption | PlusIcon drawn at 1.5 stroke per ui-spec.
+2026-12-23 17:24 | T031 | claude-builder | assumption | Expanded state is local to the picker and not saved.
+2026-12-23 17:24 | T031 | claude-builder | assumption | Setup jar step keeps its own 6 options; expanded shows them first, then the other 46.
+2026-12-23 17:29 | T030 | claude-builder | ready | lint, typecheck, 28 own tests pass; full check not run
+2026-12-23 17:29 | T030 | claude-builder | assumption | Only-account sheet Close button shares its name with the sheet X.
+2026-12-23 17:29 | T030 | claude-builder | assumption | Archived non-deleted account shows no balance line.
+2026-12-23 17:29 | T030 | claude-builder | assumption | Failed Undo shows no message, same as jar undo.
+2026-12-23 17:31 | T030 | hub | pass | claude-builder (medium), reviewer PASS, tests 232/232, browser ok
+2026-12-23 17:31 | T031 | hub | pass | claude-builder (medium), reviewer PASS, tests 232/232, browser ok

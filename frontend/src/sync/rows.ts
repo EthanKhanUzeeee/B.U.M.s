@@ -47,6 +47,8 @@ export const COLUMNS: Record<SyncTable, readonly Column[]> = {
     col('lastCheckedAt', 'textOrNull'),
     col('archived', 'bool'),
     col('updatedAt', 'timestamp'),
+    // Added after the sheet shipped: stays last so existing columns do not shift.
+    col('deleted', 'flag'),
   ],
   categories: [
     col('id', 'id'),

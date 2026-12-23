@@ -10,6 +10,7 @@ const accounts: Account = {
   openingBalance: -2550,
   lastCheckedAt: null,
   archived: false,
+  deleted: false,
   updatedAt: '2026-12-13T20:05:00+08:00',
   synced: 0,
 }
@@ -123,6 +124,13 @@ describe('row serialization', () => {
       expect(fromCells('jars', [...old, cell])).toMatchObject({ deleted: true })
     }
     expect(headerRow('jars').at(-1)).toBe('deleted')
+  })
+
+  test('reads an old 8-cell account row as not deleted', () => {
+    const old = ['acc-1', 'Cash', 'cash', 'cash', 1000, '', false, '2026-12-14T09:00:00+08:00']
+    expect(fromCells('accounts', old)).toMatchObject({ id: 'acc-1', deleted: false })
+    expect(fromCells('accounts', [...old, 'TRUE'])).toMatchObject({ deleted: true })
+    expect(headerRow('accounts').at(-1)).toBe('deleted')
   })
 
   test('rejects malformed rows', () => {

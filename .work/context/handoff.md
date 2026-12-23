@@ -51,3 +51,8 @@
 - Files: types.ts, sync/rows.ts, sync/sync-engine.ts, JarEditor.tsx, JarsScreen.tsx and tests; api-contract.md (new last jars column `deleted`).
 - A deleted jar keeps its row (`archived` and `deleted` true) so sync cannot bring it back; its entries stay in Activity.
 - Visual check: Jars at 375px, 768px and 1440px (edit sheet, confirm sheet, archived row).
+
+## T030 delete an account + T031 more jar icons (2026-12-23)
+- T030 files: types.ts, repo.ts (deleteAccount, restoreAccount), sync/rows.ts, AccountDetailScreen, AccountsScreen and tests; api-contract.md (new last accounts column `deleted`). Same marker pattern as jars; one-tap buttons move to a chosen account.
+- T031 files: item-icons.tsx (24 new icons, 52 total), IconPicker.tsx (`expandable`), JarEditor, SetupScreen. Hub also set `color-scheme: dark` in index.css for scrollbars and date pickers.
+- Visual check: Accounts detail and the jar editor (expanded) at 375px and 1440px.

@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { db } from './db'
 import { liveEntries } from './ledger'
-import { addEntry, editEntry, upsert, voidEntry } from './repo'
+import {
+  addEntry,
+  deleteAccount,
+  editEntry,
+  restoreAccount,
+  upsert,
+  voidEntry,
+} from './repo'
 import { createDefaultSettings, starterCategories, starterPresets } from './seed'
 
 describe('repo and IndexedDB persistence', () => {
@@ -135,6 +142,79 @@ describe('repo and IndexedDB persistence', () => {
     expect(savedSettings.setupDone).toBe(true)
     expect(savedSettings.synced).toBe(0)
     expect(await db.settings.get('settings')).toEqual(savedSettings)
+  })
+})
+
+describe('deleting an account', () => {
+  beforeEach(async () => {
+    await Promise.all(db.tables.map((table) => table.clear()))
+  })
+
+  const account = (id: string) =>
+    upsert('accounts', {
+      id,
+      name: id,
+      kind: 'cash',
+      emoji: 'cash',
+      openingBalance: 1000,
+      lastCheckedAt: null,
+      archived: false,
+    })
+
+  const preset = (id: string, accountId: string, archived = false) =>
+    upsert('presets', {
+      id,
+      name: id,
+      emoji: 'lunch',
+      categoryId: 'cat',
+      amount: 100,
+      accountId,
+      useCount: 0,
+      recentEdits: 0,
+      archived,
+    })
+
+  const accountOf = async (presetId: string) => (await db.presets.get(presetId))?.accountId
+
+  test('marks the account, moves active presets only, keeps entries, and restores', async () => {
+    await Promise.all([account('a'), account('b')])
+    await preset('live', 'a')
+    await preset('old', 'a', true)
+    await addEntry({ type: 'expense', amount: 100, accountId: 'a' })
+    const entries = await db.entries.toArray()
+
+    const snapshot = await deleteAccount('a', 'b')
+    expect(snapshot).toMatchObject({ presetIds: ['live'], movedTo: 'b' })
+    expect(await db.accounts.get('a')).toMatchObject({ archived: true, deleted: true, synced: 0 })
+    expect(await accountOf('live')).toBe('b')
+    expect(await accountOf('old')).toBe('a')
+
+    await restoreAccount(snapshot)
+    expect(await db.accounts.get('a')).toMatchObject({ archived: false, deleted: false })
+    expect(await accountOf('live')).toBe('a')
+    expect(await db.entries.toArray()).toEqual(entries)
+  })
+
+  test('undo leaves a preset that was edited to another account in between', async () => {
+    await Promise.all([account('a'), account('b'), account('c')])
+    await preset('live', 'a')
+    const snapshot = await deleteAccount('a', 'b')
+    await db.presets.update('live', { accountId: 'c' })
+
+    await restoreAccount(snapshot)
+    expect(await accountOf('live')).toBe('c')
+  })
+
+  test('refuses the only account and a bad move target without changing anything', async () => {
+    await account('a')
+    await expect(deleteAccount('a')).rejects.toThrow(/only account/)
+
+    await account('b')
+    await preset('live', 'a')
+    await expect(deleteAccount('a')).rejects.toThrow(/another account/)
+    await expect(deleteAccount('a', 'a')).rejects.toThrow(/another account/)
+    expect(await db.accounts.get('a')).toMatchObject({ archived: false })
+    expect(await accountOf('live')).toBe('a')
   })
 })
 

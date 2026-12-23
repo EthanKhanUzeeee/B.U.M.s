@@ -174,4 +174,53 @@ describe('AccountsScreen and AccountDetailScreen', () => {
       expect(updated?.lastCheckedAt).toBeTruthy()
     })
   })
+
+  const renderDetail = async () => {
+    for (const [id, name, openingBalance] of [
+      ['acc-cash', 'Cash', 50000],
+      ['acc-bank', 'BPI', 100000],
+    ] as const) {
+      await upsert('accounts', {
+        id,
+        name,
+        kind: 'cash',
+        emoji: 'cash',
+        openingBalance,
+        lastCheckedAt: null,
+        archived: false,
+      })
+    }
+    render(
+      <MemoryRouter initialEntries={['/accounts/acc-cash']}>
+        <Routes>
+          <Route path="/accounts" element={<AccountsScreen />} />
+          <Route path="/accounts/:id" element={<AccountDetailScreen />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete account' }))
+    return within(screen.getByRole('dialog', { name: 'Delete Cash?' }))
+  }
+
+  test('cancel changes nothing', async () => {
+    const dialog = await renderDetail()
+    expect(dialog.getByText(/500.*leaves your Total balance/)).toBeInTheDocument()
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await db.accounts.get('acc-cash')).toMatchObject({ archived: false })
+  })
+
+  test('deletes an account, lowers the total, and undo brings it back', async () => {
+    const dialog = await renderDetail()
+    fireEvent.click(dialog.getByRole('button', { name: 'Delete account' }))
+
+    expect(await screen.findByText('Deleted Cash')).toBeInTheDocument()
+    const total = () => within(screen.getByTestId('accounts-total'))
+    expect(await total().findByText(/1,000/)).toBeInTheDocument()
+    expect(screen.queryByText('Cash')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText('Cash')).toBeInTheDocument()
+    expect(await total().findByText(/1,500/)).toBeInTheDocument()
+  })
 })
