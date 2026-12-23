@@ -7,7 +7,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Lunch',
-    emoji: '🍱',
+    emoji: 'lunch',
     kind: 'need',
     archived: false,
     updatedAt: seedTimestamp,
@@ -16,7 +16,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Commute',
-    emoji: '🚌',
+    emoji: 'bus',
     kind: 'need',
     archived: false,
     updatedAt: seedTimestamp,
@@ -25,7 +25,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'School',
-    emoji: '📚',
+    emoji: 'book',
     kind: 'need',
     archived: false,
     updatedAt: seedTimestamp,
@@ -34,7 +34,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Bills',
-    emoji: '🧾',
+    emoji: 'receipt',
     kind: 'need',
     archived: false,
     updatedAt: seedTimestamp,
@@ -43,7 +43,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Snacks',
-    emoji: '🍿',
+    emoji: 'snack',
     kind: 'want',
     archived: false,
     updatedAt: seedTimestamp,
@@ -52,7 +52,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Entertainment',
-    emoji: '🎮',
+    emoji: 'game',
     kind: 'want',
     archived: false,
     updatedAt: seedTimestamp,
@@ -61,7 +61,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Shopping',
-    emoji: '🛍️',
+    emoji: 'bag',
     kind: 'want',
     archived: false,
     updatedAt: seedTimestamp,
@@ -70,7 +70,7 @@ export const starterCategories: Category[] = [
   {
     id: crypto.randomUUID(),
     name: 'Other',
-    emoji: '✨',
+    emoji: 'spark',
     kind: 'want',
     archived: false,
     updatedAt: seedTimestamp,
@@ -85,17 +85,14 @@ function resolveCategoryId(categoryIds: Record<string, string>, name: string): s
 /**
  * Build the 4 starter one-tap presets bound to the chosen account and category IDs.
  */
-export function starterPresets(
-  accountId: string,
-  categoryIds: Record<string, string>,
-): Preset[] {
+export function starterPresets(accountId: string, categoryIds: Record<string, string>): Preset[] {
   const now = toLocalIso()
 
   return [
     {
       id: crypto.randomUUID(),
       name: 'Lunch',
-      emoji: '🍱',
+      emoji: 'lunch',
       categoryId: resolveCategoryId(categoryIds, 'Lunch'),
       amount: 7500,
       accountId,
@@ -108,7 +105,7 @@ export function starterPresets(
     {
       id: crypto.randomUUID(),
       name: 'Jeep',
-      emoji: '🚌',
+      emoji: 'bus',
       categoryId: resolveCategoryId(categoryIds, 'Commute'),
       amount: 1300,
       accountId,
@@ -121,7 +118,7 @@ export function starterPresets(
     {
       id: crypto.randomUUID(),
       name: 'Coffee',
-      emoji: '☕',
+      emoji: 'coffee',
       categoryId: resolveCategoryId(categoryIds, 'Snacks'),
       amount: 12000,
       accountId,
@@ -134,7 +131,7 @@ export function starterPresets(
     {
       id: crypto.randomUUID(),
       name: 'Milk tea',
-      emoji: '🧋',
+      emoji: 'milktea',
       categoryId: resolveCategoryId(categoryIds, 'Snacks'),
       amount: 15000,
       accountId,

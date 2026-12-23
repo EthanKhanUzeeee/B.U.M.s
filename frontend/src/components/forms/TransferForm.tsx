@@ -108,7 +108,7 @@ export function TransferForm({ accounts, initialEntry, onSaved }: TransferFormPr
           ) : (
             availableAccounts.map((account) => (
               <option key={account.id} value={account.id}>
-                {account.emoji} {account.name}
+                {account.name}
               </option>
             ))
           )}
@@ -126,7 +126,7 @@ export function TransferForm({ accounts, initialEntry, onSaved }: TransferFormPr
           ) : (
             availableAccounts.map((account) => (
               <option key={account.id} value={account.id}>
-                {account.emoji} {account.name}
+                {account.name}
               </option>
             ))
           )}

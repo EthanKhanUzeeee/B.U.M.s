@@ -19,7 +19,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 | id | string | |
 | name | string | "Cash", "GCash", "BPI" |
 | kind | `cash` \| `bank` \| `ewallet` | |
-| emoji | string | |
+| emoji | string | Icon key such as "lunch" (see `components/item-icons.tsx`); older rows may hold an emoji, shown as its matching icon |
 | openingBalance | int centavos | set at first-run |
 | lastCheckedAt | string \| null | last balance check |
 | archived | boolean | |
@@ -28,7 +28,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 ### categories
 | id | string | |
 | name | string | "Lunch", "Commute" |
-| emoji | string | |
+| emoji | string | Icon key such as "lunch" (see `components/item-icons.tsx`); older rows may hold an emoji, shown as its matching icon |
 | kind | `need` \| `want` | user-editable |
 | archived | boolean | |
 | updatedAt | string | |
@@ -36,7 +36,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 ### presets
 | id | string | |
 | name | string | |
-| emoji | string | |
+| emoji | string | Icon key such as "lunch" (see `components/item-icons.tsx`); older rows may hold an emoji, shown as its matching icon |
 | categoryId | string | |
 | amount | int centavos | default amount |
 | accountId | string | default account |
@@ -48,7 +48,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 ### jars
 | id | string | |
 | name | string | |
-| emoji | string | |
+| emoji | string | Icon key such as "lunch" (see `components/item-icons.tsx`); older rows may hold an emoji, shown as its matching icon |
 | target | int centavos | |
 | deadline | string (YYYY-MM-DD) \| null | |
 | pinOrder | 1 \| 2 \| 3 \| null | max 3 pinned |

@@ -36,3 +36,9 @@
 - Files: HomeScreen.tsx, AppLayout.tsx, app-layout.test.tsx, design/desktop-layout.md.
 - Visual check: Home at 1440px and 1024px.
 - Still on the temporary color bridge (old names): Insights, Accounts, AccountDetail, Settings, Setup, CheckIn, AddSheet + forms, JarEditor, TradeoffCard, Sheet. Next round: move them to the new tokens, then delete the bridge and restore ink #111111.
+
+## T026 + T027 drawn icons replace emoji (2026-12-23)
+- Files: new item-icons.tsx, ItemIcon.tsx, IconPicker.tsx, no-emoji.test.ts; every screen and form that showed an emoji; api-contract.md (`emoji` now holds an icon key, old rows keep their emoji).
+- Visual check: Home, Activity, Jars, Accounts at 375px, 768px and 1440px.
+- Known issue: jars.test.tsx can fail when several checks run at once; it passes alone and in the full suite.
+- Still open: Sheet backdrop is a light grey wash (old `ink` color bridge).

@@ -1,5 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import {
+  ActivityIcon,
+  ArrowDownLeftIcon,
+  ArrowUpRightIcon,
+  RepeatIcon,
+  SlidersIcon,
+} from '../components/Icons'
+import { ItemIcon } from '../components/ItemIcon'
 import { PresetGrid } from '../components/PresetGrid'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { db } from '../data/db'
@@ -36,6 +44,18 @@ const ENTRY_LABELS: Record<Entry['type'], string> = {
   jar_add: 'Added to jar',
   jar_withdraw: 'Taken from jar',
   adjustment: 'Adjustment',
+}
+
+function EntryTypeIcon({ type }: { type: Entry['type'] }) {
+  const className = 'h-5 w-5 shrink-0'
+  if (type === 'expense') return <ArrowUpRightIcon className={className} />
+  if (type === 'income') return <ArrowDownLeftIcon className={className} />
+  if (type === 'transfer') return <RepeatIcon className={className} />
+  if (type === 'adjustment') return <SlidersIcon className={className} />
+  if (type === 'jar_add' || type === 'jar_withdraw') {
+    return <ItemIcon value="jar" className={className} />
+  }
+  return <ActivityIcon className={className} />
 }
 
 export function CheckInScreen() {
@@ -163,14 +183,27 @@ export function CheckInScreen() {
             {todaysEntries.length === 0 ? (
               <p className="text-sm font-medium text-ink/60">Nothing logged today yet.</p>
             ) : (
-              <ul aria-label="Today's entries" className="divide-y divide-ink/6 rounded-[24px] bg-mist">
+              <ul
+                aria-label="Today's entries"
+                className="divide-y divide-ink/6 rounded-[24px] bg-mist"
+              >
                 {todaysEntries.map((entry) => {
                   const category = entry.categoryId ? categoryById.get(entry.categoryId) : undefined
                   const amount = entry.type === 'adjustment' ? (entry.delta ?? 0) : entry.amount
                   return (
-                    <li key={entry.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                      <span className="truncate text-sm font-semibold text-ink">
-                        {category ? `${category.emoji} ${category.name}` : ENTRY_LABELS[entry.type]}
+                    <li
+                      key={entry.id}
+                      className="flex items-center justify-between gap-3 px-4 py-3"
+                    >
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
+                        {category ? (
+                          <ItemIcon value={category.emoji} className="h-5 w-5 shrink-0" />
+                        ) : (
+                          <EntryTypeIcon type={entry.type} />
+                        )}
+                        <span className="truncate">
+                          {category ? category.name : ENTRY_LABELS[entry.type]}
+                        </span>
                       </span>
                       <span className="text-sm font-medium tabular-nums text-ink/70">
                         {formatPeso(amount)}
@@ -220,8 +253,9 @@ export function CheckInScreen() {
           {toCheck.map((account) => (
             <div key={account.id} className="space-y-2 rounded-[24px] bg-mist p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="text-base font-semibold text-ink">
-                  {account.emoji} {account.name}
+                <p className="flex items-center gap-2 text-base font-semibold text-ink">
+                  <ItemIcon value={account.emoji} className="h-5 w-5 shrink-0" />
+                  {account.name}
                 </p>
                 <p className="text-xs font-medium tabular-nums text-ink/60">
                   BUMs says {formatPeso(accountBalance(account, entries))}
@@ -265,18 +299,31 @@ export function CheckInScreen() {
           <div className="space-y-4 rounded-[24px] bg-plum p-5 text-white">
             <div>
               <p className="text-sm font-medium text-white/70">Spent today</p>
-              <p data-testid="recap-total" className="text-4xl font-bold tracking-tight tabular-nums">
+              <p
+                data-testid="recap-total"
+                className="text-4xl font-bold tracking-tight tabular-nums"
+              >
                 {formatPeso(recap.total)}
               </p>
             </div>
-            <p className="text-sm font-medium text-white/90">
-              {recap.biggestCategory
-                ? `Biggest: ${recap.biggestCategory.category.emoji} ${recap.biggestCategory.category.name} ${formatPeso(recap.biggestCategory.amount)}`
-                : 'No expenses today.'}
+            <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-white/90">
+              {recap.biggestCategory ? (
+                <>
+                  <span>Biggest: </span>
+                  <ItemIcon
+                    value={recap.biggestCategory.category.emoji}
+                    className="h-5 w-5 shrink-0"
+                  />
+                  <span>{`${recap.biggestCategory.category.name} ${formatPeso(recap.biggestCategory.amount)}`}</span>
+                </>
+              ) : (
+                'No expenses today.'
+              )}
             </p>
             {recap.line ? <p className="text-sm font-semibold">{recap.line}</p> : null}
-            <p data-testid="recap-streak" className="text-sm font-semibold">
-              🔥 {streakPreview}-day streak
+            <p data-testid="recap-streak" className="flex items-center gap-2 text-sm font-semibold">
+              <ItemIcon value="flame" className="h-5 w-5 shrink-0" />
+              {streakPreview}-day streak
             </p>
           </div>
           <div className="flex justify-between gap-2">

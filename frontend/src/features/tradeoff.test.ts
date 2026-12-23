@@ -140,7 +140,7 @@ describe('tradeoffMessage', () => {
       today,
       label: 'milk tea',
     })
-    expect(message).toBe('₱180 milk tea = 6% of 💻 Laptop')
+    expect(message).toBe('₱180 milk tea = 6% of Laptop')
   })
 
   test('adds days later from the last 28 days of jar adds', () => {
@@ -173,9 +173,7 @@ describe('tradeoffMessage', () => {
       today,
       label: 'milk tea',
     })
-    expect(message).toBe(
-      '₱180 milk tea = 6% of 💻 Laptop · about 18 days later at your saving pace',
-    )
+    expect(message).toBe('₱180 milk tea = 6% of Laptop · about 18 days later at your saving pace')
 
     // Rounds days up.
     expect(tradeoffMessage({ amount: 18050, pinnedJars: [jar()], entries: adds, today })).toContain(

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
+import { ItemIcon } from '../components/ItemIcon'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { StackCard } from '../components/StackCard'
 import { liveEntries } from '../data/ledger'
@@ -249,7 +250,7 @@ export function InsightsScreen() {
                 <StackCard
                   key={categoryId || 'uncategorized'}
                   tone={category?.kind === 'want' ? 'want' : 'need'}
-                  icon={category?.emoji}
+                  icon={category ? <ItemIcon value={category.emoji} /> : undefined}
                   label={category?.kind === 'want' ? 'Want' : 'Need'}
                   name={category?.name ?? 'Uncategorized'}
                   centavos={total}

@@ -137,3 +137,11 @@
 2026-12-23 10:24 | T026 | claude-builder | assumption | ItemIcon className replaces the default h-5 w-5
 2026-12-23 10:24 | T026 | claude-builder | ready | icon set, ItemIcon, IconPicker; item-icon tests 65/65; one full pnpm check run had a home.test flake; result: .work/results/T026.md
 2026-12-23 10:27 | T026 | hub | pass | claude-builder (medium), reviewer PASS, checks 188/188, contact sheet ok
+2026-12-23 10:33 | T027 | claude-builder | ready | emoji replaced with drawn icons; pnpm check 190/190; api-contract edit left to hub; result: .work/results/T027.md
+2026-12-23 10:33 | T027 | claude-builder | assumption | Account and jar pickers offer only the old choice lists (as keys); category and preset pickers offer all icons.
+2026-12-23 10:33 | T027 | claude-builder | assumption | Activity rows and StackCard show the icon inside the name line; the round icon badges on tiles and cards are gone.
+2026-12-23 10:33 | T027 | claude-builder | assumption | Setup jar picker sits below the light block, because the picker label is unreadable on light grey.
+2026-12-23 10:33 | T027 | claude-builder | assumption | Check-in jar entries use the jar icon; an expense with no category uses ArrowUpRightIcon.
+2026-12-23 10:33 | T027 | claude-builder | assumption | Account detail title repeats ScreenHeader's markup, since ScreenHeader takes only a text title and is out of scope.
+2026-12-23 10:33 | T027 | claude-builder | assumption | Arrows such as the back arrow are not emoji and stay.
+2026-12-23 10:40 | T027 | hub | pass | claude-builder (medium), reviewer PASS x2, hub layout fixes, tests 190/190, browser 375/768/1440 ok

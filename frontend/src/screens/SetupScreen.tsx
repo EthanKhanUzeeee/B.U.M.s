@@ -2,13 +2,16 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { PlusIcon } from '../components/Icons'
+import { IconPicker } from '../components/IconPicker'
+import { ItemIcon } from '../components/ItemIcon'
+import { resolveIconKey, type IconKey } from '../components/item-icons'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { db } from '../data/db'
 import { upsert } from '../data/repo'
 import { createDefaultSettings, starterCategories, starterPresets } from '../data/seed'
 import type { AccountKind, CategoryKind } from '../data/types'
 import { useSettingsStatus } from '../hooks/useLiveData'
-import { ACCOUNT_EMOJI_CHOICES, ACCOUNT_KIND_OPTIONS, parsePesoInput } from './accounts-helpers'
+import { ACCOUNT_ICON_CHOICES, ACCOUNT_KIND_OPTIONS, parsePesoInput } from './accounts-helpers'
 
 export interface RequireSetupProps {
   children?: ReactNode
@@ -55,7 +58,14 @@ interface JarDraft {
   targetText: string
 }
 
-const JAR_EMOJI_CHOICES = ['🎯', '🛡️', '✈️', '💻', '🎓', '🏠'] as const
+const JAR_ICON_CHOICES: readonly IconKey[] = [
+  'target',
+  'shield',
+  'plane',
+  'laptop',
+  'graduation',
+  'home',
+]
 
 const CATEGORY_KIND_BY_ID = new Map(starterCategories.map((c) => [c.id, c.kind]))
 
@@ -81,7 +91,7 @@ function buildInitialAccounts(): AccountDraft[] {
       tempId: crypto.randomUUID(),
       name: 'Cash',
       kind: 'cash',
-      emoji: '💵',
+      emoji: 'cash',
       balanceText: '0',
     },
   ]
@@ -111,7 +121,7 @@ export function SetupScreen() {
   )
   const [jarDraft, setJarDraft] = useState<JarDraft>({
     name: '',
-    emoji: '🎯',
+    emoji: 'target',
     targetText: '',
   })
   const [error, setError] = useState<string | null>(null)
@@ -129,10 +139,10 @@ export function SetupScreen() {
         const next = { ...item, ...patch }
         if (patch.kind && patch.kind !== item.kind && !patch.emoji) {
           const prevDefault =
-            ACCOUNT_KIND_OPTIONS.find((opt) => opt.value === item.kind)?.defaultEmoji ?? '💵'
+            ACCOUNT_KIND_OPTIONS.find((opt) => opt.value === item.kind)?.defaultIcon ?? 'cash'
           const nextDefault =
-            ACCOUNT_KIND_OPTIONS.find((opt) => opt.value === patch.kind)?.defaultEmoji ?? '💵'
-          if (item.emoji === prevDefault) {
+            ACCOUNT_KIND_OPTIONS.find((opt) => opt.value === patch.kind)?.defaultIcon ?? 'cash'
+          if (resolveIconKey(item.emoji) === prevDefault) {
             next.emoji = nextDefault
           }
         }
@@ -148,7 +158,7 @@ export function SetupScreen() {
         tempId: crypto.randomUUID(),
         name: '',
         kind: 'ewallet',
-        emoji: '📱',
+        emoji: 'phone',
         balanceText: '0',
       },
     ])
@@ -266,7 +276,7 @@ export function SetupScreen() {
             const saved = await upsert('accounts', {
               name: draft.name.trim(),
               kind: draft.kind,
-              emoji: draft.emoji.trim() || '💵',
+              emoji: draft.emoji || 'cash',
               openingBalance,
               lastCheckedAt: null,
               archived: false,
@@ -299,7 +309,7 @@ export function SetupScreen() {
           if (shouldCreateJar) {
             await upsert('jars', {
               name: trimmedJarName,
-              emoji: jarDraft.emoji.trim() || '🎯',
+              emoji: jarDraft.emoji || 'target',
               target: jarTargetCentavos,
               deadline: null,
               pinOrder: 1,
@@ -420,7 +430,7 @@ export function SetupScreen() {
                     })}
                   </div>
 
-                  <div className="grid grid-cols-[1fr_auto] gap-3">
+                  <div>
                     <div className="space-y-1.5">
                       <label
                         htmlFor={`setup-account-balance-${draft.tempId}`}
@@ -440,43 +450,14 @@ export function SetupScreen() {
                         className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-4 text-base text-ink tabular-nums placeholder:text-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                       />
                     </div>
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor={`setup-account-emoji-${draft.tempId}`}
-                        className="block text-xs font-medium text-ink/65"
-                      >
-                        Emoji
-                      </label>
-                      <input
-                        id={`setup-account-emoji-${draft.tempId}`}
-                        type="text"
-                        value={draft.emoji}
-                        onChange={(event) =>
-                          updateAccountDraft(draft.tempId, { emoji: event.target.value })
-                        }
-                        className="min-h-[44px] w-16 rounded-2xl border border-ink/10 bg-white px-2 text-center text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                      />
-                    </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {ACCOUNT_EMOJI_CHOICES.map((choice) => (
-                      <button
-                        key={choice}
-                        type="button"
-                        aria-label={`Choose ${choice} for ${draft.name || `Account ${index + 1}`}`}
-                        onClick={() => updateAccountDraft(draft.tempId, { emoji: choice })}
-                        className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                          draft.emoji === choice
-                            ? 'bg-ink text-white'
-                            : 'bg-white ring-1 ring-ink/10 hover:bg-blush'
-                        }`}
-                      >
-                        {choice}
-                      </button>
-                    ))}
-                  </div>
+                  <IconPicker
+                    label="Icon"
+                    value={draft.emoji}
+                    onChange={(key) => updateAccountDraft(draft.tempId, { emoji: key })}
+                    options={ACCOUNT_ICON_CHOICES}
+                  />
                 </div>
               ))}
             </div>
@@ -507,11 +488,9 @@ export function SetupScreen() {
                     <div className="flex items-center justify-between gap-3">
                       <label
                         htmlFor={`preset-toggle-${preset.id}`}
-                        className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-3"
+                        className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-2"
                       >
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow-xs ring-1 ring-ink/8">
-                          {preset.emoji}
-                        </span>
+                        <ItemIcon value={preset.emoji} className="h-5 w-5 shrink-0" />
                         <span className="text-base font-semibold text-ink">{preset.name}</span>
                       </label>
                       <input
@@ -611,7 +590,7 @@ export function SetupScreen() {
                 />
               </div>
 
-              <div className="grid grid-cols-[1fr_auto] gap-3">
+              <div>
                 <div className="space-y-1.5">
                   <label
                     htmlFor="setup-jar-target"
@@ -631,44 +610,16 @@ export function SetupScreen() {
                     className="min-h-[44px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white tabular-nums placeholder:text-white/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="setup-jar-emoji"
-                    className="block text-xs font-medium text-white/80"
-                  >
-                    Emoji
-                  </label>
-                  <input
-                    id="setup-jar-emoji"
-                    type="text"
-                    value={jarDraft.emoji}
-                    onChange={(event) =>
-                      setJarDraft((prev) => ({ ...prev, emoji: event.target.value }))
-                    }
-                    className="min-h-[44px] w-16 rounded-2xl border border-white/15 bg-white/10 px-2 text-center text-xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {JAR_EMOJI_CHOICES.map((choice) => (
-                  <button
-                    key={choice}
-                    type="button"
-                    aria-label={`Choose ${choice} for jar`}
-                    onClick={() => setJarDraft((prev) => ({ ...prev, emoji: choice }))}
-                    className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                      jarDraft.emoji === choice
-                        ? 'bg-white text-ink'
-                        : 'bg-white/15 text-white hover:bg-white/25'
-                    }`}
-                  >
-                    {choice}
-                  </button>
-                ))}
               </div>
             </div>
+
+            {/* Outside the light block: the picker label is only readable on dark. */}
+            <IconPicker
+              label="Icon"
+              value={jarDraft.emoji}
+              onChange={(key) => setJarDraft((prev) => ({ ...prev, emoji: key }))}
+              options={JAR_ICON_CHOICES}
+            />
           </div>
         ) : null}
 

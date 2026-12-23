@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
+import { IconPicker } from '../components/IconPicker'
+import { ItemIcon } from '../components/ItemIcon'
 import { PinnedJars } from '../components/PinnedJars'
 import { PresetGrid } from '../components/PresetGrid'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -521,8 +523,10 @@ function LogEditor({ log, accounts, onCancel, onSave }: LogEditorProps) {
         if (amount !== null) void onSave(amount, accountId)
       }}
     >
-      <p className="text-sm font-medium text-fg">
-        Edit {log.preset.emoji} {log.preset.name}
+      <p className="flex items-center gap-2 text-sm font-medium text-fg">
+        <span>Edit </span>
+        <ItemIcon value={log.preset.emoji} className="h-5 w-5 shrink-0" />
+        <span className="truncate">{log.preset.name}</span>
       </p>
       <label className="block space-y-1">
         <span className="text-xs font-medium text-fg/60">Amount (₱)</span>
@@ -547,7 +551,7 @@ function LogEditor({ log, accounts, onCancel, onSave }: LogEditorProps) {
         >
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
-              {account.emoji} {account.name}
+              {account.name}
             </option>
           ))}
         </select>
@@ -578,13 +582,13 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
   const [accountId, setAccountId] = useState(preset.accountId)
   const [categoryId, setCategoryId] = useState(preset.categoryId)
   const amount = parseAmount(amountText)
-  const valid = name.trim().length > 0 && emoji.trim().length > 0 && amount !== null
+  const valid = name.trim().length > 0 && amount !== null
 
   async function save() {
     if (!valid || amount === null) return
     await updatePreset(preset.id, () => ({
       name: name.trim(),
-      emoji: emoji.trim(),
+      emoji,
       amount,
       accountId,
       categoryId,
@@ -607,15 +611,8 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
         void save()
       }}
     >
-      <div className="grid grid-cols-[5rem_1fr] gap-3">
-        <label className="block space-y-1">
-          <span className="text-xs font-medium text-fg/60">Emoji</span>
-          <input
-            value={emoji}
-            onChange={(event) => setEmoji(event.target.value)}
-            className={`${inputClass} text-center`}
-          />
-        </label>
+      <div className="space-y-3">
+        <IconPicker label="Icon" value={emoji} onChange={setEmoji} />
         <label className="block space-y-1">
           <span className="text-xs font-medium text-fg/60">Name</span>
           <input
@@ -636,7 +633,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
       </label>
       {!valid ? (
         <p role="alert" className="text-xs font-medium text-fg">
-          Name, emoji and an amount above ₱0 are required.
+          Name, icon and an amount above ₱0 are required.
         </p>
       ) : null}
       <label className="block space-y-1">
@@ -648,7 +645,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
         >
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
-              {account.emoji} {account.name}
+              {account.name}
             </option>
           ))}
         </select>
@@ -662,7 +659,7 @@ function PresetEditor({ preset, accounts, categories, onDone }: PresetEditorProp
         >
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
-              {category.emoji} {category.name}
+              {category.name}
             </option>
           ))}
         </select>

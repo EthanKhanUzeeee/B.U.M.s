@@ -1,5 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { BigAmount } from '../components/BigAmount'
+import { ItemIcon } from '../components/ItemIcon'
 import { JarEditor, type JarEditorValues } from '../components/JarEditor'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { Sheet } from '../components/Sheet'
@@ -178,8 +179,9 @@ function JarMoveForm({ jar, mode, saved, onClose, onCompleted }: JarMoveFormProp
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className="flex items-center justify-between border-b border-fg/10 pb-3">
-        <span className="text-sm text-fg">
-          {jar.emoji} {jar.name}
+        <span className="flex items-center gap-2 text-sm text-fg">
+          <ItemIcon value={jar.emoji} className="h-5 w-5 shrink-0" />
+          {jar.name}
         </span>
         <span className="font-mono text-sm text-fg/60 tabular-nums">
           Saved {formatPeso(saved)} / {formatPeso(jar.target)}
@@ -419,11 +421,13 @@ export function JarsScreen() {
 
                 <div className="space-y-3">
                   <p
-                    className={`truncate font-mono text-xs uppercase tracking-[0.08em] ${tone.muted}`}
+                    className={`flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] ${tone.muted}`}
                   >
-                    {isPinned ? `Pinned #${jar.pinOrder} · ` : ''}
-                    <span aria-hidden="true">{jar.emoji} </span>
-                    <span>{jar.name}</span>
+                    {isPinned ? (
+                      <span className="shrink-0">{`Pinned #${jar.pinOrder} · `}</span>
+                    ) : null}
+                    <ItemIcon value={jar.emoji} className="h-5 w-5 shrink-0" />
+                    <span className="truncate">{jar.name}</span>
                   </p>
 
                   <p className="tabular-nums">
@@ -543,8 +547,9 @@ export function JarsScreen() {
                   className="flex min-h-[56px] items-center justify-between gap-3 border-b border-fg/10 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-fg">
-                      {jar.emoji} {jar.name}
+                    <p className="flex items-center gap-2 text-sm text-fg">
+                      <ItemIcon value={jar.emoji} className="h-5 w-5 shrink-0" />
+                      <span className="truncate">{jar.name}</span>
                     </p>
                     <p className="font-mono text-xs text-fg/60 tabular-nums">
                       Saved {formatPeso(jarSaved(jar, entries))} / {formatPeso(jar.target)}

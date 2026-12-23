@@ -26,7 +26,7 @@ const toneClasses: Record<StackCardTone, string> = {
   jar: 'bg-block text-block-ink',
 }
 
-/** Large rounded card with a badge, label, title, and right-aligned amount. */
+/** Large rounded card with an icon badge, label, title, and right-aligned amount. */
 export function StackCard({
   tone = 'need',
   icon,
@@ -50,8 +50,12 @@ export function StackCard({
       <div className="min-w-0">
         {icon ? (
           <div
-            className={`mb-3 flex h-10 w-10 items-center justify-center rounded-full text-lg ${
-              isJar ? 'bg-block-ink/10 text-block-ink' : 'bg-raised text-fg'
+            className={`mb-3 flex h-10 w-10 items-center justify-center rounded-full ${
+              isJar
+                ? 'bg-block-ink/10 text-block-ink'
+                : tone === 'want'
+                  ? 'bg-fg/10 text-fg'
+                  : 'bg-raised text-fg'
             }`}
           >
             {icon}

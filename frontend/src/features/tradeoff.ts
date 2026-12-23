@@ -98,7 +98,7 @@ export interface TradeoffMessageInput {
   label?: string
 }
 
-/** "₱180 milk tea = 6% of 💻 Laptop · about 5 days later at your saving pace", or "= N lunches". */
+/** "₱180 milk tea = 6% of Laptop · about 5 days later at your saving pace", or "= N lunches". */
 export function tradeoffMessage({
   amount,
   pinnedJars,
@@ -112,7 +112,7 @@ export function tradeoffMessage({
   if (jar && jar.target > 0) {
     const percent = Math.round((amount / jar.target) * 100)
     const percentText = percent === 0 && amount > 0 ? '<1%' : `${percent}%`
-    let message = `${subject} = ${percentText} of ${jar.emoji} ${jar.name}`
+    let message = `${subject} = ${percentText} of ${jar.name}`
     const pace = jarPacePerDay(jar.id, entries, today)
     if (pace > 0) {
       const days = Math.ceil(amount / pace)

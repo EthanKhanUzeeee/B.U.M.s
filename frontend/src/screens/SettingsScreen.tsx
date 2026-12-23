@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
+import { IconPicker } from '../components/IconPicker'
+import { ItemIcon } from '../components/ItemIcon'
 import { Sheet } from '../components/Sheet'
 import { db } from '../data/db'
 import { formatPeso, toCentavos } from '../data/money'
@@ -292,7 +294,7 @@ function AlertsSection({ settings }: { settings: Settings }) {
 
 function CategoriesSection({ categories }: { categories: readonly Category[] }) {
   const [name, setName] = useState('')
-  const [emoji, setEmoji] = useState('')
+  const [emoji, setEmoji] = useState('spark')
   const [kind, setKind] = useState<CategoryKind>('need')
   const [error, setError] = useState<string | null>(null)
 
@@ -304,14 +306,14 @@ function CategoriesSection({ categories }: { categories: readonly Category[] }) 
   }
 
   async function addCategory() {
-    if (!name.trim() || !emoji.trim()) {
-      setError('Name and emoji are required.')
+    if (!name.trim()) {
+      setError('Name and icon are required.')
       return
     }
     setError(null)
-    await upsert('categories', { name: name.trim(), emoji: emoji.trim(), kind, archived: false })
+    await upsert('categories', { name: name.trim(), emoji, kind, archived: false })
     setName('')
-    setEmoji('')
+    setEmoji('spark')
     setKind('need')
   }
 
@@ -327,8 +329,9 @@ function CategoriesSection({ categories }: { categories: readonly Category[] }) 
                 isWant ? 'bg-blush' : 'bg-mist'
               }`}
             >
-              <span className="truncate text-sm font-semibold text-ink">
-                {category.emoji} {category.name}
+              <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
+                <ItemIcon value={category.emoji} className="h-5 w-5 shrink-0" />
+                <span className="truncate">{category.name}</span>
               </span>
               <button
                 type="button"
@@ -354,15 +357,8 @@ function CategoriesSection({ categories }: { categories: readonly Category[] }) 
           void addCategory()
         }}
       >
-        <div className="grid grid-cols-[5rem_1fr] gap-3">
-          <label className="block space-y-1">
-            <span className={labelTextClass}>Emoji</span>
-            <input
-              value={emoji}
-              onChange={(event) => setEmoji(event.target.value)}
-              className={`${inputClass} text-center`}
-            />
-          </label>
+        <div className="space-y-3">
+          <IconPicker label="Icon" value={emoji} onChange={setEmoji} />
           <label className="block space-y-1">
             <span className={labelTextClass}>Category name</span>
             <input
@@ -416,8 +412,9 @@ function PresetsSection({ presets, accounts, categories }: PresetsSectionProps) 
             className="flex items-center justify-between gap-3 rounded-[20px] bg-mist p-3 pl-4"
           >
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold text-ink">
-                {preset.emoji} {preset.name}
+              <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <ItemIcon value={preset.emoji} className="h-5 w-5 shrink-0" />
+                <span className="truncate">{preset.name}</span>
               </span>
               <span className="block text-xs font-medium tabular-nums text-ink/60">
                 {formatPeso(preset.amount)}
@@ -470,21 +467,21 @@ interface PresetFormProps {
 
 function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
   const [name, setName] = useState(preset?.name ?? '')
-  const [emoji, setEmoji] = useState(preset?.emoji ?? '')
+  const [emoji, setEmoji] = useState(preset?.emoji ?? 'spark')
   const [amountText, setAmountText] = useState(preset ? String(preset.amount / 100) : '')
   const [accountId, setAccountId] = useState(preset?.accountId ?? accounts[0]?.id ?? '')
   const [categoryId, setCategoryId] = useState(preset?.categoryId ?? categories[0]?.id ?? '')
   const [touched, setTouched] = useState(false)
 
   const amount = parsePesos(amountText, false)
-  const nameError = name.trim() && emoji.trim() ? null : 'Name and emoji are required.'
+  const nameError = name.trim() ? null : 'Name and icon are required.'
   const amountError = amount === null ? 'Enter an amount above ₱0.' : null
   const valid = !nameError && !amountError && accountId !== '' && categoryId !== ''
 
   async function save() {
     setTouched(true)
     if (!valid || amount === null) return
-    const fields = { name: name.trim(), emoji: emoji.trim(), amount, accountId, categoryId }
+    const fields = { name: name.trim(), emoji, amount, accountId, categoryId }
     if (preset) {
       const stored = (await db.presets.get(preset.id)) ?? preset
       await upsert('presets', {
@@ -515,15 +512,8 @@ function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
         void save()
       }}
     >
-      <div className="grid grid-cols-[5rem_1fr] gap-3">
-        <label className="block space-y-1">
-          <span className={labelTextClass}>Emoji</span>
-          <input
-            value={emoji}
-            onChange={(event) => setEmoji(event.target.value)}
-            className={`${inputClass} text-center`}
-          />
-        </label>
+      <div className="space-y-3">
+        <IconPicker label="Icon" value={emoji} onChange={setEmoji} />
         <label className="block space-y-1">
           <span className={labelTextClass}>Name</span>
           <input
@@ -553,7 +543,7 @@ function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
         >
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
-              {account.emoji} {account.name}
+              {account.name}
             </option>
           ))}
         </select>
@@ -567,7 +557,7 @@ function PresetForm({ preset, accounts, categories, onDone }: PresetFormProps) {
         >
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
-              {category.emoji} {category.name}
+              {category.name}
             </option>
           ))}
         </select>

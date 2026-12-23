@@ -1,14 +1,15 @@
 import { toCentavos } from '../data/money'
+import type { IconKey } from '../components/item-icons'
 import type { AccountKind } from '../data/types'
 
 export const ACCOUNT_KIND_OPTIONS: ReadonlyArray<{
   value: AccountKind
   label: string
-  defaultEmoji: string
+  defaultIcon: IconKey
 }> = [
-  { value: 'cash', label: 'Cash', defaultEmoji: '💵' },
-  { value: 'bank', label: 'Bank', defaultEmoji: '🏦' },
-  { value: 'ewallet', label: 'E-wallet', defaultEmoji: '📱' },
+  { value: 'cash', label: 'Cash', defaultIcon: 'cash' },
+  { value: 'bank', label: 'Bank', defaultIcon: 'bank' },
+  { value: 'ewallet', label: 'E-wallet', defaultIcon: 'phone' },
 ]
 
 export const ACCOUNT_KIND_LABELS: Record<AccountKind, string> = {
@@ -17,7 +18,14 @@ export const ACCOUNT_KIND_LABELS: Record<AccountKind, string> = {
   ewallet: 'E-wallet',
 }
 
-export const ACCOUNT_EMOJI_CHOICES = ['💵', '🏦', '📱', '💳', '🪙', '👛'] as const
+export const ACCOUNT_ICON_CHOICES: readonly IconKey[] = [
+  'cash',
+  'bank',
+  'phone',
+  'card',
+  'coin',
+  'wallet',
+]
 
 /** Format an account's lastCheckedAt timestamp into a human-readable "checked X days ago" label. */
 export function formatLastChecked(lastCheckedAt: string | null): string {

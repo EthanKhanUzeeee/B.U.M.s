@@ -4,6 +4,7 @@ import { db } from '../data/db'
 import type { Category, Entry, Preset } from '../data/types'
 import { evaluateTradeoff } from '../features/tradeoff'
 import { PlusIcon } from './Icons'
+import { ItemIcon } from './ItemIcon'
 import { TradeoffCard, type TradeoffAlert } from './TradeoffCard'
 
 export interface PresetGridProps {
@@ -94,11 +95,7 @@ export function PresetGrid({ presets, onTap, onEdit, onCustom }: PresetGridProps
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 lg:gap-4">
         {sorted.map((preset) => (
           <li key={preset.id}>
-            <PresetTile
-              preset={preset}
-              onTap={handleTap}
-              onEdit={onEdit}
-            />
+            <PresetTile preset={preset} onTap={handleTap} onEdit={onEdit} />
           </li>
         ))}
         <li className="md:hidden">
@@ -166,11 +163,8 @@ function PresetTile({ preset, onTap, onEdit }: PresetTileProps) {
         onContextMenu={(event) => event.preventDefault()}
         className="flex h-full min-h-[112px] w-full select-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 text-left text-fg transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
       >
-        <span
-          aria-hidden="true"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-raised text-xl"
-        >
-          {preset.emoji}
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-raised">
+          <ItemIcon value={preset.emoji} className="h-6 w-6" />
         </span>
         <span className="block w-full">
           <span className="block truncate text-base font-medium">{preset.name}</span>

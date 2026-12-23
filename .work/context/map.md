@@ -24,7 +24,7 @@ Frontend-only PWA. Run everything from `projects/bums/frontend/`.
 ## frontend/src folders
 - `data/` — Dexie db, types, money, ledger math (balances, freeToSpend), repo (append-only add/void/edit, chain-aware), seed
 - `hooks/useLiveData.ts` — liveQuery hooks for every table
-- `components/` — AppLayout (nav, + sheet, sync dot), Sheet, AddSheet + forms/, PresetGrid, PinnedJars, TradeoffCard, JarEditor, BigAmount, StackCard, CardStack, PillBar, UndoBar
+- `components/` — item-icons (drawn icon set, old-emoji map), ItemIcon, IconPicker, AppLayout (nav, + sheet, sync dot), Sheet, AddSheet + forms/, PresetGrid, PinnedJars, TradeoffCard, JarEditor, BigAmount, StackCard, CardStack, PillBar, UndoBar
 - `screens/` — *Screen.tsx: Home, Activity, Jars, Insights, Accounts, AccountDetail, CheckIn, Settings, Setup (exports RequireSetup)
 - `features/` — tradeoff (alerts), checkin (due/streak/recap), ics (calendar reminder), backup (export/import + validation)
 - `sync/` — Google sign-in (GIS, drive.file, token in memory), google-fetch wrapper, sheets API, row (de)serialize, sync engine, status dot

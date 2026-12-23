@@ -104,7 +104,7 @@ export function dayRecap(
   if (firstPinned && firstPinned.target > 0 && wants > 0) {
     const percent = Math.round((wants / firstPinned.target) * 100)
     const percentText = percent < 1 ? '<1%' : `${percent}%`
-    line = `Today's wants ${shortPeso(wants)} = ${percentText} of ${firstPinned.emoji} ${firstPinned.name}`
+    line = `Today's wants ${shortPeso(wants)} = ${percentText} of ${firstPinned.name}`
   }
 
   return { total, biggestCategory, line }

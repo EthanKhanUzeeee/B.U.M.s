@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { addEntry, editEntry } from '../../data/repo'
 import type { Account, Category, Entry } from '../../data/types'
+import { ItemIcon } from '../ItemIcon'
 import { AmountInput, FormSubmitButton, SelectField, TextField } from './FormParts'
 import {
   centavosToInputString,
@@ -110,11 +111,9 @@ export function ExpenseForm({ accounts, categories, initialEntry, onSaved }: Exp
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setCategoryId(category.id)}
-                  className={`min-h-[44px] rounded-full border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${chipTone}`}
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${chipTone}`}
                 >
-                  <span className="mr-1.5" aria-hidden="true">
-                    {category.emoji}
-                  </span>
+                  <ItemIcon value={category.emoji} className="h-5 w-5 shrink-0" />
                   {category.name}
                 </button>
               )
@@ -137,7 +136,7 @@ export function ExpenseForm({ accounts, categories, initialEntry, onSaved }: Exp
         ) : (
           availableAccounts.map((account) => (
             <option key={account.id} value={account.id}>
-              {account.emoji} {account.name}
+              {account.name}
             </option>
           ))
         )}

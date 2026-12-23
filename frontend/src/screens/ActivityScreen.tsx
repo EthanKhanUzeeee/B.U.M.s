@@ -7,6 +7,7 @@ import {
   formTitle,
   toLocalDateKey,
 } from '../components/forms/form-helpers'
+import { ItemIcon } from '../components/ItemIcon'
 import { ArrowDownLeftIcon, ArrowUpRightIcon, RepeatIcon, SlidersIcon } from '../components/Icons'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { Sheet } from '../components/Sheet'
@@ -64,7 +65,7 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
       const category = entry.categoryId ? lookups.categories.get(entry.categoryId) : undefined
       return {
         icon: category ? (
-          <span aria-hidden="true">{category.emoji}</span>
+          <ItemIcon value={category.emoji} />
         ) : (
           <ArrowUpRightIcon className="h-5 w-5" />
         ),
@@ -94,7 +95,7 @@ function describeEntry(entry: Entry, lookups: Lookups): EntryView {
       const jar = entry.jarId ? lookups.jars.get(entry.jarId) : undefined
       const adding = entry.type === 'jar_add'
       return {
-        icon: <span aria-hidden="true">{jar?.emoji ?? '🫙'}</span>,
+        icon: <ItemIcon value={jar?.emoji ?? 'jar'} />,
         name: jar?.name ?? 'Jar',
         label: withTime(adding ? 'Added to jar' : `Withdrawn · ${entry.note}`),
         amount: `${adding ? '+' : '−'}${formatPeso(entry.amount)}`,
@@ -124,7 +125,7 @@ function Chip({ selected, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink ${
+      className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink ${
         selected ? 'bg-raised text-fg' : 'bg-tile text-fg/60 hover:bg-raised hover:text-fg'
       }`}
     >
@@ -136,7 +137,7 @@ function Chip({ selected, onClick, children }: ChipProps) {
 interface ChipRowProps<T extends string> {
   label: string
   value: T | null
-  options: ReadonlyArray<{ id: T; label: string }>
+  options: ReadonlyArray<{ id: T; label: string; icon?: string }>
   onChange: (value: T | null) => void
 }
 
@@ -156,6 +157,7 @@ function ChipRow<T extends string>({ label, value, options, onChange }: ChipRowP
           selected={value === option.id}
           onClick={() => onChange(value === option.id ? null : option.id)}
         >
+          {option.icon !== undefined ? <ItemIcon value={option.icon} /> : null}
           {option.label}
         </Chip>
       ))}
@@ -271,10 +273,10 @@ export function ActivityScreen() {
 
   const accountOptions = accounts
     .filter((a) => !a.archived)
-    .map((a) => ({ id: a.id, label: `${a.emoji} ${a.name}` }))
+    .map((a) => ({ id: a.id, label: a.name, icon: a.emoji }))
   const categoryOptions = categories
     .filter((c) => !c.archived)
-    .map((c) => ({ id: c.id, label: `${c.emoji} ${c.name}` }))
+    .map((c) => ({ id: c.id, label: c.name, icon: c.emoji }))
 
   function closeEntrySheet() {
     setSelected(null)
@@ -391,7 +393,7 @@ export function ActivityScreen() {
                       onClick={() => setSelected(entry)}
                       className="flex h-14 w-full cursor-pointer items-center gap-3 border-b border-fg/10 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-raised active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center text-xl text-fg/60">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center text-fg/60">
                         {view.icon}
                       </span>
                       <span className="min-w-0 flex-1">

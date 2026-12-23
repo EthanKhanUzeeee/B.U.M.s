@@ -2,6 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
+import { IconPicker } from '../components/IconPicker'
+import { ItemIcon } from '../components/ItemIcon'
+import { resolveIconKey } from '../components/item-icons'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { StackCard } from '../components/StackCard'
 import { accountBalance, totalBalance } from '../data/ledger'
@@ -9,7 +12,7 @@ import { upsert } from '../data/repo'
 import type { AccountKind } from '../data/types'
 import { useAccounts, useEntries } from '../hooks/useLiveData'
 import {
-  ACCOUNT_EMOJI_CHOICES,
+  ACCOUNT_ICON_CHOICES,
   ACCOUNT_KIND_LABELS,
   ACCOUNT_KIND_OPTIONS,
   formatLastChecked,
@@ -27,18 +30,18 @@ export function AccountsScreen() {
   const [showAddForm, setShowAddForm] = useState(false)
   const [name, setName] = useState('')
   const [kind, setKind] = useState<AccountKind>('cash')
-  const [emoji, setEmoji] = useState('💵')
+  const [emoji, setEmoji] = useState<string>('cash')
   const [balanceText, setBalanceText] = useState('0')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   function handleKindChange(nextKind: AccountKind) {
     const previousDefault =
-      ACCOUNT_KIND_OPTIONS.find((option) => option.value === kind)?.defaultEmoji ?? '💵'
+      ACCOUNT_KIND_OPTIONS.find((option) => option.value === kind)?.defaultIcon ?? 'cash'
     const nextDefault =
-      ACCOUNT_KIND_OPTIONS.find((option) => option.value === nextKind)?.defaultEmoji ?? '💵'
+      ACCOUNT_KIND_OPTIONS.find((option) => option.value === nextKind)?.defaultIcon ?? 'cash'
     setKind(nextKind)
-    if (emoji === previousDefault) {
+    if (resolveIconKey(emoji) === previousDefault) {
       setEmoji(nextDefault)
     }
   }
@@ -46,7 +49,7 @@ export function AccountsScreen() {
   function resetForm() {
     setName('')
     setKind('cash')
-    setEmoji('💵')
+    setEmoji('cash')
     setBalanceText('0')
     setError(null)
   }
@@ -65,7 +68,6 @@ export function AccountsScreen() {
       return
     }
 
-    const cleanEmoji = emoji.trim() || '💵'
     setSaving(true)
     setError(null)
 
@@ -73,7 +75,7 @@ export function AccountsScreen() {
       await upsert('accounts', {
         name: trimmedName,
         kind,
-        emoji: cleanEmoji,
+        emoji,
         openingBalance: parsedBalance.centavos,
         lastCheckedAt: null,
         archived: false,
@@ -97,9 +99,9 @@ export function AccountsScreen() {
               resetForm()
               setShowAddForm(true)
             }}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            + Add account
+            + Add <span className="max-sm:sr-only">account</span>
           </button>
         }
       />
@@ -117,7 +119,7 @@ export function AccountsScreen() {
               <StackCard
                 key={account.id}
                 tone="need"
-                icon={<span aria-hidden="true">{account.emoji}</span>}
+                icon={<ItemIcon value={account.emoji} />}
                 label={`${ACCOUNT_KIND_LABELS[account.kind]} · ${formatLastChecked(account.lastCheckedAt)}`}
                 name={account.name}
                 centavos={balance}
@@ -190,7 +192,7 @@ export function AccountsScreen() {
             </div>
           </div>
 
-          <div className="grid grid-cols-[1fr_auto] gap-3">
+          <div>
             <div className="space-y-1.5">
               <label
                 htmlFor="add-account-balance"
@@ -208,38 +210,14 @@ export function AccountsScreen() {
                 className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-4 text-base text-ink tabular-nums placeholder:text-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               />
             </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="add-account-emoji" className="block text-xs font-medium text-ink/65">
-                Emoji
-              </label>
-              <input
-                id="add-account-emoji"
-                type="text"
-                value={emoji}
-                onChange={(event) => setEmoji(event.target.value)}
-                className="min-h-[44px] w-16 rounded-2xl border border-ink/10 bg-white px-2 text-center text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              />
-            </div>
           </div>
 
-          <div className="flex flex-wrap gap-1.5" aria-label="Emoji presets">
-            {ACCOUNT_EMOJI_CHOICES.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                aria-label={`Choose ${choice}`}
-                onClick={() => setEmoji(choice)}
-                className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                  emoji === choice
-                    ? 'bg-ink text-white'
-                    : 'bg-white ring-1 ring-ink/10 hover:bg-blush'
-                }`}
-              >
-                {choice}
-              </button>
-            ))}
-          </div>
+          <IconPicker
+            label="Icon"
+            value={emoji}
+            onChange={setEmoji}
+            options={ACCOUNT_ICON_CHOICES}
+          />
 
           {error ? (
             <p

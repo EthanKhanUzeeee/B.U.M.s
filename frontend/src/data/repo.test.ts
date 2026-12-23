@@ -164,28 +164,28 @@ describe('seed data', () => {
       })),
     ).toEqual([
       {
-        emoji: '🍱',
+        emoji: 'lunch',
         name: 'Lunch',
         amount: 7500,
         accountId: 'acc-cash',
         categoryId: categoryIds.Lunch,
       },
       {
-        emoji: '🚌',
+        emoji: 'bus',
         name: 'Jeep',
         amount: 1300,
         accountId: 'acc-cash',
         categoryId: categoryIds.Commute,
       },
       {
-        emoji: '☕',
+        emoji: 'coffee',
         name: 'Coffee',
         amount: 12000,
         accountId: 'acc-cash',
         categoryId: categoryIds.Snacks,
       },
       {
-        emoji: '🧋',
+        emoji: 'milktea',
         name: 'Milk tea',
         amount: 15000,
         accountId: 'acc-cash',

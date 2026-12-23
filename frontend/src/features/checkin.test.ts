@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import type { Account, Category, Entry, Jar, Settings } from '../data/types'
 import { buildDailyReminderIcs } from './ics'
-import { accountsToCheck, dayRecap, isCheckinDue, localDate, nextStreak, previousDay } from './checkin'
+import {
+  accountsToCheck,
+  dayRecap,
+  isCheckinDue,
+  localDate,
+  nextStreak,
+  previousDay,
+} from './checkin'
 
 function settings(overrides: Partial<Settings> = {}): Settings {
   return {
@@ -55,12 +62,38 @@ function expense(id: string, amount: number, categoryId: string, occurredAt: str
 }
 
 const categories: Category[] = [
-  { id: 'lunch', name: 'Lunch', emoji: '🍱', kind: 'need', archived: false, updatedAt: '', synced: 0 },
-  { id: 'milktea', name: 'Milk tea', emoji: '🧋', kind: 'want', archived: false, updatedAt: '', synced: 0 },
+  {
+    id: 'lunch',
+    name: 'Lunch',
+    emoji: '🍱',
+    kind: 'need',
+    archived: false,
+    updatedAt: '',
+    synced: 0,
+  },
+  {
+    id: 'milktea',
+    name: 'Milk tea',
+    emoji: '🧋',
+    kind: 'want',
+    archived: false,
+    updatedAt: '',
+    synced: 0,
+  },
 ]
 
 function jar(id: string, pinOrder: Jar['pinOrder'], target: number): Jar {
-  return { id, name: id, emoji: '💻', target, deadline: null, pinOrder, archived: false, updatedAt: '', synced: 0 }
+  return {
+    id,
+    name: id,
+    emoji: '💻',
+    target,
+    deadline: null,
+    pinOrder,
+    archived: false,
+    updatedAt: '',
+    synced: 0,
+  }
 }
 
 describe('isCheckinDue', () => {
@@ -122,20 +155,31 @@ describe('dayRecap', () => {
   ]
 
   test('total, biggest category and wants vs first pinned jar', () => {
-    const recap = dayRecap(entries, categories, [jar('Bike', 2, 100000), jar('Laptop', 1, 300000)], today)
+    const recap = dayRecap(
+      entries,
+      categories,
+      [jar('Bike', 2, 100000), jar('Laptop', 1, 300000)],
+      today,
+    )
     expect(recap.total).toBe(22500)
     expect(recap.biggestCategory?.category.id).toBe('milktea')
     expect(recap.biggestCategory?.amount).toBe(15000)
-    expect(recap.line).toBe("Today's wants ₱150 = 5% of 💻 Laptop")
+    expect(recap.line).toBe("Today's wants ₱150 = 5% of Laptop")
   })
 
   test('empty line without a pinned jar or without wants', () => {
     expect(dayRecap(entries, categories, [jar('Laptop', null, 300000)], today).line).toBe('')
-    expect(dayRecap(entries.slice(0, 1), categories, [jar('Laptop', 1, 300000)], today).line).toBe('')
+    expect(dayRecap(entries.slice(0, 1), categories, [jar('Laptop', 1, 300000)], today).line).toBe(
+      '',
+    )
   })
 
   test('voided entries are ignored', () => {
-    const voided = { ...expense('v', 15000, 'milktea', '2026-12-13T16:00:00+08:00'), supersedes: 'e2', voided: true }
+    const voided = {
+      ...expense('v', 15000, 'milktea', '2026-12-13T16:00:00+08:00'),
+      supersedes: 'e2',
+      voided: true,
+    }
     const recap = dayRecap([...entries, voided], categories, [], today)
     expect(recap.total).toBe(7500)
     expect(recap.biggestCategory?.category.id).toBe('lunch')

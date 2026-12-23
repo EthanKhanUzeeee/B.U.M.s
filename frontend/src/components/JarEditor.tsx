@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { toCentavos } from '../data/money'
 import type { Jar } from '../data/types'
+import { IconPicker } from './IconPicker'
+import type { IconKey } from './item-icons'
 import { Sheet } from './Sheet'
 
 export interface JarEditorValues {
@@ -18,7 +20,16 @@ export interface JarEditorProps {
   onArchive?: (jar: Jar) => Promise<void> | void
 }
 
-const JAR_EMOJI_CHOICES = ['🫙', '✈️', '📱', '🏠', '🎓', '🎁', '🚨', '🏖️'] as const
+const JAR_ICON_CHOICES: readonly IconKey[] = [
+  'jar',
+  'plane',
+  'phone',
+  'home',
+  'graduation',
+  'gift',
+  'alert',
+  'beach',
+]
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 function formatCentavosInput(centavos: number): string {
@@ -44,10 +55,8 @@ interface JarEditorFormProps {
 
 function JarEditorForm({ jar, onClose, onSave, onArchive }: JarEditorFormProps) {
   const [name, setName] = useState(() => jar?.name ?? '')
-  const [emoji, setEmoji] = useState(() => jar?.emoji ?? '🫙')
-  const [targetText, setTargetText] = useState(() =>
-    jar ? formatCentavosInput(jar.target) : '',
-  )
+  const [emoji, setEmoji] = useState(() => jar?.emoji ?? 'jar')
+  const [targetText, setTargetText] = useState(() => (jar ? formatCentavosInput(jar.target) : ''))
   const [deadline, setDeadline] = useState(() => jar?.deadline ?? '')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -79,7 +88,7 @@ function JarEditorForm({ jar, onClose, onSave, onArchive }: JarEditorFormProps) 
     try {
       await onSave({
         name: trimmedName,
-        emoji: emoji.trim() || '🫙',
+        emoji: emoji || 'jar',
         target: targetCentavos,
         deadline: trimmedDeadline || null,
       })
@@ -101,7 +110,7 @@ function JarEditorForm({ jar, onClose, onSave, onArchive }: JarEditorFormProps) 
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div className="grid grid-cols-[1fr_auto] gap-3">
+      <div>
         <div className="space-y-1.5">
           <label htmlFor="jar-editor-name" className="block text-xs font-medium text-ink/70">
             Jar name
@@ -115,38 +124,9 @@ function JarEditorForm({ jar, onClose, onSave, onArchive }: JarEditorFormProps) 
             className="min-h-[44px] w-full rounded-2xl border border-ink/10 bg-mist px-4 text-base text-ink placeholder:text-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
         </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="jar-editor-emoji" className="block text-xs font-medium text-ink/70">
-            Emoji
-          </label>
-          <input
-            id="jar-editor-emoji"
-            type="text"
-            value={emoji}
-            onChange={(event) => setEmoji(event.target.value)}
-            className="min-h-[44px] w-16 rounded-2xl border border-ink/10 bg-mist px-2 text-center text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          />
-        </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" aria-label="Jar emoji presets">
-        {JAR_EMOJI_CHOICES.map((choice) => (
-          <button
-            key={choice}
-            type="button"
-            aria-label={`Choose ${choice}`}
-            onClick={() => setEmoji(choice)}
-            className={`flex h-11 w-11 items-center justify-center rounded-full text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-              emoji === choice
-                ? 'bg-ink text-white'
-                : 'bg-mist ring-1 ring-ink/10 hover:bg-blush'
-            }`}
-          >
-            {choice}
-          </button>
-        ))}
-      </div>
+      <IconPicker label="Icon" value={emoji} onChange={setEmoji} options={JAR_ICON_CHOICES} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">

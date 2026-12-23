@@ -83,7 +83,7 @@ export function IncomeForm({ accounts, initialEntry, onSaved }: IncomeFormProps)
         ) : (
           availableAccounts.map((account) => (
             <option key={account.id} value={account.id}>
-              {account.emoji} {account.name}
+              {account.name}
             </option>
           ))
         )}

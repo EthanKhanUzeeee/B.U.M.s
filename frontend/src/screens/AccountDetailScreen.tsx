@@ -1,7 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { BigAmount } from '../components/BigAmount'
 import { CardStack } from '../components/CardStack'
+import {
+  ActivityIcon,
+  ArrowDownLeftIcon,
+  ArrowUpRightIcon,
+  RepeatIcon,
+  SlidersIcon,
+} from '../components/Icons'
+import { ItemIcon } from '../components/ItemIcon'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { StackCard } from '../components/StackCard'
 import { accountBalance, liveEntries } from '../data/ledger'
@@ -57,30 +65,42 @@ function entryHeading(
   entry: Entry,
   accountId: string,
   categoriesById: Map<string, Category>,
-): { title: string; icon: string; tone: 'need' | 'want' } {
+): { title: string; icon: ReactNode; tone: 'need' | 'want' } {
   if (entry.type === 'expense') {
     const category = entry.categoryId ? categoriesById.get(entry.categoryId) : undefined
     return {
       title: category?.name ?? 'Expense',
-      icon: category?.emoji ?? '💸',
+      icon: category ? (
+        <ItemIcon value={category.emoji} />
+      ) : (
+        <ArrowUpRightIcon className="h-5 w-5 shrink-0" />
+      ),
       tone: category?.kind === 'want' ? 'want' : 'need',
     }
   }
   if (entry.type === 'income') {
-    return { title: 'Income', icon: '💰', tone: 'need' }
+    return {
+      title: 'Income',
+      icon: <ArrowDownLeftIcon className="h-5 w-5 shrink-0" />,
+      tone: 'need',
+    }
   }
   if (entry.type === 'transfer') {
     const incoming = entry.toAccountId === accountId && entry.accountId !== accountId
     return {
       title: incoming ? 'Transfer in' : 'Transfer out',
-      icon: '🔁',
+      icon: <RepeatIcon className="h-5 w-5 shrink-0" />,
       tone: 'need',
     }
   }
   if (entry.type === 'adjustment') {
-    return { title: 'Balance adjustment', icon: '⚖️', tone: 'need' }
+    return {
+      title: 'Balance adjustment',
+      icon: <SlidersIcon className="h-5 w-5 shrink-0" />,
+      tone: 'need',
+    }
   }
-  return { title: 'Entry', icon: '📝', tone: 'need' }
+  return { title: 'Entry', icon: <ActivityIcon className="h-5 w-5 shrink-0" />, tone: 'need' }
 }
 
 export function AccountDetailScreen() {
@@ -188,17 +208,21 @@ export function AccountDetailScreen() {
         </Link>
       </div>
 
-      <ScreenHeader
-        label={`${ACCOUNT_KIND_LABELS[account.kind]} · ${formatLastChecked(account.lastCheckedAt)}`}
-        title={`${account.emoji} ${account.name}`}
-      />
+      {/* ScreenHeader only takes a text title, so this one repeats its styles to fit the icon. */}
+      <header>
+        <p className="mb-2 font-mono text-xs font-normal uppercase leading-snug tracking-[0.08em] text-fg/60">
+          {`${ACCOUNT_KIND_LABELS[account.kind]} · ${formatLastChecked(account.lastCheckedAt)}`}
+        </p>
+        <h1 className="flex items-center gap-3 text-[56px] font-bold leading-none tracking-[-0.03em] text-fg lg:text-[72px]">
+          <ItemIcon value={account.emoji} className="h-10 w-10 shrink-0 lg:h-12 lg:w-12" />
+          <span className="min-w-0 break-words">{account.name}</span>
+        </h1>
+      </header>
 
       <div className="space-y-3 rounded-[28px] border border-ink/8 bg-mist p-5">
         <p className="text-sm font-medium text-ink/55">Current balance</p>
         <BigAmount centavos={currentBalance} size="xl" />
-        <p className="text-xs text-ink/55">
-          Opening balance: {formatPeso(account.openingBalance)}
-        </p>
+        <p className="text-xs text-ink/55">Opening balance: {formatPeso(account.openingBalance)}</p>
 
         {!checking ? (
           <button
@@ -217,10 +241,7 @@ export function AccountDetailScreen() {
       </div>
 
       {statusMessage ? (
-        <p
-          role="status"
-          className="rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-ink"
-        >
+        <p role="status" className="rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-ink">
           {statusMessage}
         </p>
       ) : null}
@@ -305,7 +326,7 @@ export function AccountDetailScreen() {
                 <StackCard
                   key={entry.id}
                   tone={meta.tone}
-                  icon={<span aria-hidden="true">{meta.icon}</span>}
+                  icon={meta.icon}
                   label={label}
                   name={meta.title}
                   amount={formatSignedPeso(impact)}

@@ -116,7 +116,7 @@ export function JarEntryForm({
         ) : (
           availableJars.map((jar) => (
             <option key={jar.id} value={jar.id}>
-              {jar.emoji} {jar.name}
+              {jar.name}
             </option>
           ))
         )}

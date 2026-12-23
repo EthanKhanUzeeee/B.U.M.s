@@ -53,7 +53,7 @@ export function IconPicker({ label, value, onChange, options = ICON_KEYS }: Icon
               className={`flex h-11 w-11 items-center justify-center rounded-xl transition duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink active:scale-[0.98] motion-reduce:transition-none ${
                 checked
                   ? 'bg-fg text-canvas hover:bg-fg/90'
-                  : 'bg-raised text-fg hover:brightness-125'
+                  : 'border border-fg/10 bg-tile text-fg hover:bg-fg/10'
               }`}
             >
               <ItemIcon value={key} />

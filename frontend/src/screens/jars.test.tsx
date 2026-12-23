@@ -265,7 +265,7 @@ describe('JarsScreen', () => {
     // Create new jar
     fireEvent.click(screen.getByRole('button', { name: '+ New jar' }))
     fireEvent.change(screen.getByLabelText('Jar name'), { target: { value: 'Emergency' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Choose 🚨' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Alert' }))
     fireEvent.change(screen.getByLabelText('Target (₱)'), { target: { value: '3000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save jar' }))
 

@@ -95,7 +95,7 @@ describe('ActivityScreen', () => {
     expect(screen.getByRole('heading', { name: 'Activity' })).toBeInTheDocument()
     expect(screen.getByText('Everything')).toBeInTheDocument()
 
-    expect(await screen.findByText('Lunch')).toBeInTheDocument()
+    expect(await screen.findByText('Lunch', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
     expect(screen.getByText('−₱75.50')).toBeInTheDocument()
     expect(screen.getByText('GCash → Cash')).toBeInTheDocument()
@@ -105,32 +105,32 @@ describe('ActivityScreen', () => {
   test('filter by account shows only that account’s entries', async () => {
     await seed()
     renderActivity()
-    await screen.findByText('Lunch')
+    await screen.findByText('Lunch', { selector: 'span' })
 
     const accountRow = screen.getByRole('group', { name: 'Filter by account' })
     await waitFor(() =>
-      expect(within(accountRow).getByRole('button', { name: '💵 Cash' })).toBeTruthy(),
+      expect(within(accountRow).getByRole('button', { name: 'Cash' })).toBeTruthy(),
     )
-    fireEvent.click(within(accountRow).getByRole('button', { name: '💵 Cash' }))
+    fireEvent.click(within(accountRow).getByRole('button', { name: 'Cash' }))
 
-    expect(screen.getByText('Lunch')).toBeInTheDocument()
+    expect(screen.getByText('Lunch', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getByText('GCash → Cash')).toBeInTheDocument()
-    expect(screen.queryByText('Milk tea')).not.toBeInTheDocument()
+    expect(screen.queryByText('Milk tea', { selector: 'span' })).not.toBeInTheDocument()
 
     fireEvent.click(within(accountRow).getByRole('button', { name: 'All' }))
-    expect(screen.getByText('Milk tea')).toBeInTheDocument()
+    expect(screen.getByText('Milk tea', { selector: 'span' })).toBeInTheDocument()
   })
 
   test('filter by type shows only transfers', async () => {
     await seed()
     renderActivity()
-    await screen.findByText('Lunch')
+    await screen.findByText('Lunch', { selector: 'span' })
 
     const typeRow = screen.getByRole('group', { name: 'Filter by type' })
     fireEvent.click(within(typeRow).getByRole('button', { name: 'Transfer' }))
 
     expect(screen.getByText('GCash → Cash')).toBeInTheDocument()
-    expect(screen.queryByText('Lunch')).not.toBeInTheDocument()
+    expect(screen.queryByText('Lunch', { selector: 'span' })).not.toBeInTheDocument()
   })
 
   test('tapping an entry allows deleting it after confirm', async () => {
@@ -142,7 +142,9 @@ describe('ActivityScreen', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete entry' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm delete' }))
 
-    await waitFor(() => expect(screen.queryByText('Lunch')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.queryByText('Lunch', { selector: 'span' })).not.toBeInTheDocument(),
+    )
     const live = liveEntries(await db.entries.toArray())
     expect(live).toHaveLength(2)
   })
@@ -183,20 +185,28 @@ describe('ActivityScreen', () => {
       archived: false,
     })
     renderActivity()
-    await screen.findByText('Lunch')
+    await screen.findByText('Lunch', { selector: 'span' })
 
     const accountRow = screen.getByRole('group', { name: 'Filter by account' })
     await waitFor(() =>
-      expect(within(accountRow).getByRole('button', { name: '🏦 BPI' })).toBeTruthy(),
+      expect(within(accountRow).getByRole('button', { name: 'BPI' })).toBeTruthy(),
     )
-    fireEvent.click(within(accountRow).getByRole('button', { name: '🏦 BPI' }))
+    fireEvent.click(within(accountRow).getByRole('button', { name: 'BPI' }))
 
-    expect(screen.queryByText('Lunch')).not.toBeInTheDocument()
+    expect(screen.queryByText('Lunch', { selector: 'span' })).not.toBeInTheDocument()
     expect(screen.getByText('No matching transactions')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
 
-    expect(await screen.findByText('Lunch')).toBeInTheDocument()
+    expect(await screen.findByText('Lunch', { selector: 'span' })).toBeInTheDocument()
     expect(screen.queryByText('No matching transactions')).not.toBeInTheDocument()
+  })
+
+  test('a saved legacy emoji row shows a drawn icon, not the emoji', async () => {
+    await seed()
+    const { container } = renderActivity()
+    const name = await screen.findByText('Lunch', { selector: 'span' })
+    expect(name.closest('button')?.querySelector('svg[data-icon="lunch"]')).not.toBeNull()
+    expect(container).not.toHaveTextContent('🍱')
   })
 })
