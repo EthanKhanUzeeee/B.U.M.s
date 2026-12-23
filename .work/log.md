@@ -145,3 +145,4 @@
 2026-12-23 10:33 | T027 | claude-builder | assumption | Account detail title repeats ScreenHeader's markup, since ScreenHeader takes only a text title and is out of scope.
 2026-12-23 10:33 | T027 | claude-builder | assumption | Arrows such as the back arrow are not emoji and stay.
 2026-12-23 10:40 | T027 | hub | pass | claude-builder (medium), reviewer PASS x2, hub layout fixes, tests 190/190, browser 375/768/1440 ok
+2026-12-23 12:56 | T028 | hub | pass | layout gaps closed at 768px and up, reviewer PASS, tests 190/190

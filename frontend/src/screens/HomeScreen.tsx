@@ -59,7 +59,8 @@ const secondaryButtonClass = `min-h-[44px] rounded-full bg-raised px-6 text-sm f
 
 const labelClass = 'font-mono text-xs uppercase tracking-[0.08em] text-fg/60'
 
-const statTileClass = 'space-y-1 rounded-2xl bg-tile p-4 lg:rounded-[20px] lg:p-6'
+const statTileClass =
+  'space-y-1 rounded-2xl bg-tile p-4 lg:flex lg:flex-col lg:justify-between lg:rounded-[20px] lg:p-6'
 
 // Diagonal stripes are the one geometric accent on Home (chart bars only).
 const STRIPES_ON_RAISED =
@@ -253,13 +254,29 @@ export function HomeScreen() {
   }
 
   return (
-    <section className="space-y-8 lg:grid lg:grid-cols-3 lg:items-start lg:gap-4 lg:space-y-0 xl:grid-cols-[2fr_1fr_1fr_1fr]">
+    <section className="space-y-8 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0 xl:grid-cols-[2fr_1fr_1fr_1fr]">
       <div className="lg:col-span-full">
-        <ScreenHeader title="Home" rightSlot={<SettingsGearLink />} />
+        <ScreenHeader
+          title="Home"
+          rightSlot={
+            <>
+              <SettingsGearLink />
+              {checkinDue ? null : (
+                <Link
+                  to="/checkin"
+                  data-slot="checkin-card"
+                  className={`${pillLinkClass} max-md:hidden`}
+                >
+                  Check-in
+                </Link>
+              )}
+            </>
+          }
+        />
       </div>
 
       {/* From lg the wrappers dissolve (`contents`) so each tile is a grid item; mobile keeps its order. */}
-      <div className="space-y-4 lg:contents">
+      <div className="max-lg:space-y-4 lg:contents">
         <div className="space-y-4 lg:col-span-3 lg:space-y-3 lg:rounded-[20px] lg:bg-tile lg:p-6 xl:col-span-1">
           <p className={labelClass}>Free to spend</p>
           <div data-testid="free-to-spend">
@@ -283,7 +300,7 @@ export function HomeScreen() {
               {formatPeso(spentToday)}
             </span>
           </div>
-          <div data-testid="saved-in-jars" className={`hidden lg:block ${statTileClass}`}>
+          <div data-testid="saved-in-jars" className={`max-lg:hidden ${statTileClass}`}>
             <span className={`block ${labelClass}`}>Saved in jars</span>{' '}
             <span className="block text-xl font-medium tabular-nums text-fg">
               {formatPeso(savedInJars)}
@@ -294,26 +311,29 @@ export function HomeScreen() {
 
       <div
         data-testid="week-chart"
-        className={`hidden space-y-4 rounded-[20px] bg-tile p-6 lg:block xl:col-span-2 ${
-          hasPinned ? 'lg:col-span-2' : 'lg:col-span-3'
+        className={`hidden gap-4 rounded-[20px] bg-tile p-6 lg:flex lg:flex-col ${
+          hasPinned ? 'lg:col-span-2' : 'lg:col-span-full'
         }`}
       >
         <p className={labelClass}>Last 7 days</p>
-        <div className="flex h-40 items-end gap-3">
+        <div className="flex min-h-40 flex-1 gap-3">
           {week.map((day) => (
             <div
               key={day.key}
               role="img"
               aria-label={`${day.label} spent ${formatPeso(day.amount)}`}
-              className="flex h-full flex-1 flex-col justify-end gap-2"
+              className="flex flex-1 flex-col gap-2"
             >
-              <div
-                className={`w-full rounded-t-lg ${day.isToday ? 'bg-pink' : 'bg-raised'}`}
-                style={{
-                  height: `${Math.max(4, (day.amount / weekMax) * 100)}%`,
-                  backgroundImage: day.isToday ? STRIPES_ON_PINK : STRIPES_ON_RAISED,
-                }}
-              />
+              {/* The absolute bar lets the chart grow to match the jars tile beside it. */}
+              <div className="relative flex-1">
+                <div
+                  className={`absolute inset-x-0 bottom-0 rounded-t-lg ${day.isToday ? 'bg-pink' : 'bg-raised'}`}
+                  style={{
+                    height: `${Math.max(4, (day.amount / weekMax) * 100)}%`,
+                    backgroundImage: day.isToday ? STRIPES_ON_PINK : STRIPES_ON_RAISED,
+                  }}
+                />
+              </div>
               <span className={`text-center ${labelClass}`}>{day.label}</span>
             </div>
           ))}
@@ -324,17 +344,14 @@ export function HomeScreen() {
         className={
           hasPinned
             ? 'lg:col-span-1 lg:rounded-[20px] lg:bg-tile lg:p-6 xl:col-span-2 lg:[&_h2]:mb-1 lg:[&_li]:bg-raised lg:[&_ul]:grid-cols-1'
-            : ''
+            : 'hidden'
         }
       >
         <PinnedJars jars={jars} entries={entries} />
       </div>
 
-      <div
-        data-slot="checkin-card"
-        className={checkinDue ? 'lg:col-span-full' : 'hidden md:block lg:col-span-full'}
-      >
-        {checkinDue ? (
+      {checkinDue ? (
+        <div data-slot="checkin-card" className="lg:col-span-full">
           <div className="flex items-center justify-between gap-4 rounded-[20px] bg-tile p-4">
             <div>
               <p className="text-base font-medium">Evening check-in · 60 seconds</p>
@@ -347,12 +364,8 @@ export function HomeScreen() {
               Start
             </Link>
           </div>
-        ) : (
-          <Link to="/checkin" className={pillLinkClass}>
-            Check-in
-          </Link>
-        )}
-      </div>
+        </div>
+      ) : null}
 
       <div
         data-testid="recent-activity"
@@ -390,7 +403,7 @@ export function HomeScreen() {
         )}
       </div>
 
-      <div className="space-y-8 lg:col-span-3 lg:space-y-6 xl:col-span-2">
+      <div className="space-y-8 lg:col-span-3 lg:flex lg:flex-col lg:space-y-6 xl:col-span-2">
         {editingLog && lastLog ? (
           <LogEditor
             key={lastLog.entryId}

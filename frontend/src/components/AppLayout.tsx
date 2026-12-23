@@ -62,7 +62,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           className={
             hideNav
               ? 'flex-1 px-5 pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))]'
-              : 'flex-1 px-5 pt-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:mx-auto md:w-full md:max-w-[1120px] md:px-10 md:pt-10 md:pb-12'
+              : 'flex-1 px-5 pt-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:mx-auto md:w-full md:max-w-[1440px] md:px-10 md:pt-10 md:pb-12'
           }
         >
           {children ?? <Outlet />}

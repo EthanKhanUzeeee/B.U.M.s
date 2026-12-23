@@ -15,7 +15,7 @@ const PIN_SLOTS = [1, 2, 3] as const
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 
 const BUTTON_BASE =
-  'min-h-[44px] rounded-[12px] px-4 text-sm transition duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2'
+  'min-h-[44px] rounded-[12px] px-3 text-sm transition duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2'
 
 // Blocks cycle pink -> grey -> canvas; on pink the progress fill is ink, never pink-on-pink.
 const BLOCK_TONES = [
@@ -392,7 +392,7 @@ export function JarsScreen() {
       ) : null}
 
       {activeJars.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-4 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
           {activeJars.map((jar, index) => {
             const saved = jarSaved(jar, entries)
             const reached = saved >= jar.target
@@ -410,7 +410,7 @@ export function JarsScreen() {
               <article
                 key={jar.id}
                 data-testid={`jar-card-${jar.id}`}
-                className={`relative overflow-hidden rounded-[20px] p-6 ${tone.block}`}
+                className={`relative overflow-hidden rounded-[20px] p-4 ${tone.block}`}
               >
                 {index === 0 ? (
                   <div
@@ -465,7 +465,7 @@ export function JarsScreen() {
                     </p>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <div className="flex flex-wrap items-center gap-1 pt-2">
                     <button
                       type="button"
                       onClick={() => setJarMove({ jar, mode: 'add' })}
@@ -497,7 +497,7 @@ export function JarsScreen() {
                         setEditingJar(jar)
                         setEditorOpen(true)
                       }}
-                      className={`${BUTTON_BASE} ml-auto px-3 ${tone.ghostBtn} ${tone.focus}`}
+                      className={`${BUTTON_BASE} ml-auto ${tone.ghostBtn} ${tone.focus}`}
                     >
                       Edit
                     </button>

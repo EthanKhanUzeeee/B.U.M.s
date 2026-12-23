@@ -20,7 +20,7 @@ export function PinnedJars({ jars, entries }: PinnedJarsProps) {
   return (
     <section aria-label="Pinned jars" className="space-y-3">
       <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">Pinned jars</h2>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:max-lg:grid-flow-col sm:max-lg:auto-cols-[minmax(0,1fr)] sm:max-lg:grid-cols-none">
         {pinned.map((jar) => {
           const saved = jarSaved(jar, entries)
           // Clamp so a withdrawal below zero or an overshoot never breaks the bar width.
@@ -28,7 +28,7 @@ export function PinnedJars({ jars, entries }: PinnedJarsProps) {
             jar.target > 0 ? Math.min(100, Math.max(0, (saved / jar.target) * 100)) : 0
           return (
             <li key={jar.id} className="rounded-[20px] bg-tile p-4 text-fg">
-              <div className="flex items-center gap-3 md:max-lg:flex-col md:max-lg:items-start">
+              <div className="flex items-center gap-3 md:max-xl:flex-col md:max-xl:items-start">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fg/10">
                   <ItemIcon value={jar.emoji} />
                 </span>

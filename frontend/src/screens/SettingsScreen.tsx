@@ -79,29 +79,34 @@ export function SettingsScreen() {
   const activeCategories = categories.filter((category) => !category.archived)
 
   return (
-    <section className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-8 lg:space-y-0">
+    <section className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start">
       <div className="lg:col-span-2">
         <ScreenHeader label="Make it yours" title="Settings" />
       </div>
 
-      {settings ? (
-        <>
-          <CheckinTimeSection settings={settings} />
-          <AlertsSection settings={settings} />
-        </>
-      ) : null}
+      {/* Two independent columns at lg, so a short section never leaves a hole beside a tall one.
+          On phones the wrappers dissolve and backup and sync stay last. */}
+      <div className="contents lg:flex lg:flex-col lg:gap-8">
+        {settings ? (
+          <>
+            <CheckinTimeSection settings={settings} />
+            <AlertsSection settings={settings} />
+          </>
+        ) : null}
+        <div className="space-y-8 max-lg:order-last">
+          <BackupSection />
+          <GoogleSyncSection />
+        </div>
+      </div>
 
-      <CategoriesSection categories={activeCategories} />
-
-      <PresetsSection
-        presets={presets.filter((preset) => !preset.archived)}
-        accounts={activeAccounts}
-        categories={activeCategories}
-      />
-
-      <BackupSection />
-
-      <GoogleSyncSection />
+      <div className="contents lg:flex lg:flex-col lg:gap-8">
+        <CategoriesSection categories={activeCategories} />
+        <PresetsSection
+          presets={presets.filter((preset) => !preset.archived)}
+          accounts={activeAccounts}
+          categories={activeCategories}
+        />
+      </div>
     </section>
   )
 }

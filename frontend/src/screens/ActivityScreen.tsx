@@ -125,7 +125,7 @@ function Chip({ selected, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink ${
+      className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap lg:px-3 transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink ${
         selected ? 'bg-raised text-fg' : 'bg-tile text-fg/60 hover:bg-raised hover:text-fg'
       }`}
     >
@@ -178,7 +178,7 @@ interface FilterBlockProps {
 function FilterBlock({ label, htmlFor, children }: FilterBlockProps) {
   const labelClass = 'hidden font-mono text-xs tracking-[0.08em] text-fg/60 uppercase lg:block'
   return (
-    <div className="space-y-2 lg:min-w-0 lg:flex-1 lg:space-y-1.5">
+    <div className="space-y-2 lg:min-w-0 lg:space-y-1.5">
       {htmlFor ? (
         <label htmlFor={htmlFor} className={labelClass}>
           {label}
@@ -306,7 +306,7 @@ export function ActivityScreen() {
     <section className="space-y-6">
       <ScreenHeader label="Everything" title="Activity" />
 
-      <div className="space-y-2 lg:flex lg:items-start lg:gap-6 lg:space-y-0 lg:rounded-[20px] lg:bg-tile lg:p-4">
+      <div className="space-y-2 lg:flex lg:items-start lg:justify-between lg:gap-6 lg:space-y-0 lg:rounded-[20px] lg:bg-tile lg:p-4">
         <FilterBlock label="Account">
           <ChipRow
             label="Filter by account"
@@ -331,7 +331,7 @@ export function ActivityScreen() {
             onChange={(event) =>
               setCategoryFilter(event.target.value === '' ? null : event.target.value)
             }
-            className="hidden min-h-[44px] w-full rounded-full bg-raised px-4 text-sm font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink lg:mt-0 lg:block"
+            className="hidden min-h-[44px] w-44 rounded-full bg-raised px-4 text-sm font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink lg:mt-0 lg:block"
           >
             <option value="">All categories</option>
             {categoryOptions.map((option) => (

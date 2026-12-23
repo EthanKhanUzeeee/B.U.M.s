@@ -42,3 +42,7 @@
 - Visual check: Home, Activity, Jars, Accounts at 375px, 768px and 1440px.
 - Known issue: jars.test.tsx can fail when several checks run at once; it passes alone and in the full suite.
 - Still open: Sheet backdrop is a light grey wash (old `ink` color bridge).
+
+## T028 empty space removed (2026-12-23)
+- Files: AppLayout (content up to 1440px), PinnedJars, PresetGrid, and the Home, Insights, Settings, Jars, Activity, Accounts screens.
+- Visual check: Home, Insights, Settings at 768px, 1024px and 1440px.

@@ -112,7 +112,7 @@ export function AccountsScreen() {
       </div>
 
       {activeAccounts.length > 0 ? (
-        <CardStack className="lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 lg:[&>*]:pb-0! lg:[&>*+*]:mt-0!">
+        <CardStack className="lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 lg:[&>*]:pb-4! lg:[&>*+*]:mt-0!">
           {activeAccounts.map((account) => {
             const balance = accountBalance(account, entries)
             return (

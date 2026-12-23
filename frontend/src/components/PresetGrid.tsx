@@ -80,7 +80,7 @@ export function PresetGrid({ presets, onTap, onEdit, onCustom }: PresetGridProps
     .sort((a, b) => b.useCount - a.useCount || a.name.localeCompare(b.name))
 
   return (
-    <section aria-label="Presets" className="space-y-3">
+    <section aria-label="Presets" className="space-y-3 lg:flex lg:flex-1 lg:flex-col">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">One-tap</h2>
         {/* Sidebar-era header action from md; the dashed tile below stays for mobile only. */}
@@ -92,7 +92,11 @@ export function PresetGrid({ presets, onTap, onEdit, onCustom }: PresetGridProps
           <span>+ Custom</span>
         </button>
       </div>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 lg:gap-4">
+      <ul
+        className={`grid grid-cols-2 gap-3 lg:flex-1 lg:auto-rows-fr lg:grid-cols-2 lg:gap-4 ${
+          sorted.length % 3 === 0 ? 'sm:grid-cols-3' : ''
+        }`}
+      >
         {sorted.map((preset) => (
           <li key={preset.id}>
             <PresetTile preset={preset} onTap={handleTap} onEdit={onEdit} />

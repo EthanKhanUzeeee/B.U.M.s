@@ -139,12 +139,12 @@ export function InsightsScreen() {
     'flex h-11 w-11 items-center justify-center rounded-full bg-mist text-xl text-ink transition-colors hover:bg-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-40'
 
   return (
-    <section className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6 lg:space-y-0">
+    <section className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
       <div className="lg:col-span-2">
         <ScreenHeader label="This week" title="Insights" />
       </div>
 
-      <div className="space-y-6 lg:col-start-1">
+      <div className="space-y-6 lg:col-span-2 lg:flex lg:flex-row-reverse lg:items-end lg:justify-between lg:space-y-0">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -174,7 +174,9 @@ export function InsightsScreen() {
             <BigAmount centavos={summary.total} size="xl" />
           </div>
         </div>
+      </div>
 
+      <div>
         {hasSpending ? (
           <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
             <div className="mb-4 flex items-baseline justify-between gap-3">
@@ -216,7 +218,7 @@ export function InsightsScreen() {
           </div>
         ) : (
           <div
-            className="flex h-40 items-center justify-center rounded-[28px] bg-blush px-6"
+            className="flex h-40 items-center justify-center rounded-[28px] bg-blush px-6 lg:h-full"
             data-testid="empty-week"
           >
             <p className="text-center text-base font-medium text-ink/60">
@@ -226,14 +228,17 @@ export function InsightsScreen() {
         )}
       </div>
 
-      <div className="space-y-6 lg:col-start-2">
-        <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6">
+      <div>
+        <div className="rounded-[28px] bg-white p-4 ring-1 ring-ink/6 lg:flex lg:h-full lg:flex-col">
           <h2 className="mb-2 text-[15px] font-medium text-ink/50">Week summary</h2>
-          <ul className="text-[15px] font-medium text-ink" aria-label="Week summary">
+          <ul
+            className="text-[15px] font-medium text-ink lg:flex lg:flex-1 lg:flex-col"
+            aria-label="Week summary"
+          >
             {summaryRows.map((row) => (
               <li
                 key={row.label}
-                className="flex items-center justify-between gap-3 border-b border-ink/6 py-2.5 last:border-b-0 last:pb-0 first:pt-0"
+                className="flex items-center justify-between gap-3 border-b border-ink/6 py-2.5 last:border-b-0 last:pb-0 first:pt-0 lg:flex-1"
               >
                 <span className="text-ink/60">{row.label}</span>
                 <span className="tabular-nums text-ink">{row.value}</span>
@@ -241,25 +246,25 @@ export function InsightsScreen() {
             ))}
           </ul>
         </div>
-
-        {summary.byCategory.length > 0 ? (
-          <div className="space-y-3">
-            <h2 className="text-[15px] font-medium text-ink/50">By category</h2>
-            <CardStack>
-              {summary.byCategory.map(({ categoryId, category, total }) => (
-                <StackCard
-                  key={categoryId || 'uncategorized'}
-                  tone={category?.kind === 'want' ? 'want' : 'need'}
-                  icon={category ? <ItemIcon value={category.emoji} /> : undefined}
-                  label={category?.kind === 'want' ? 'Want' : 'Need'}
-                  name={category?.name ?? 'Uncategorized'}
-                  centavos={total}
-                />
-              ))}
-            </CardStack>
-          </div>
-        ) : null}
       </div>
+
+      {summary.byCategory.length > 0 ? (
+        <div className="space-y-3 lg:col-span-2">
+          <h2 className="text-[15px] font-medium text-ink/50">By category</h2>
+          <CardStack className="lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 lg:[&>*]:pb-4! lg:[&>*+*]:mt-0!">
+            {summary.byCategory.map(({ categoryId, category, total }) => (
+              <StackCard
+                key={categoryId || 'uncategorized'}
+                tone={category?.kind === 'want' ? 'want' : 'need'}
+                icon={category ? <ItemIcon value={category.emoji} /> : undefined}
+                label={category?.kind === 'want' ? 'Want' : 'Need'}
+                name={category?.name ?? 'Uncategorized'}
+                centavos={total}
+              />
+            ))}
+          </CardStack>
+        </div>
+      ) : null}
     </section>
   )
 }
