@@ -58,10 +58,9 @@ interface JarMoveState {
   mode: JarMoveMode
 }
 
-interface UndoState {
-  entryId: string
-  message: string
-}
+type UndoState =
+  | { kind: 'entry'; entryId: string; message: string }
+  | { kind: 'jar'; previous: Jar; message: string }
 
 function parseLocalDate(yyyyMmDd: string): Date | null {
   const match = DATE_PATTERN.exec(yyyyMmDd.trim())
@@ -253,14 +252,77 @@ function JarMoveForm({ jar, mode, saved, onClose, onCompleted }: JarMoveFormProp
   )
 }
 
-/** Savings jars screen for creating, pinning, funding, and withdrawing from goal jars. */
+interface DeleteJarFormProps {
+  jar: Jar
+  saved: number
+  onClose: () => void
+  onDeleted: (previous: Jar) => void
+}
+
+function DeleteJarForm({ jar, saved, onClose, onDeleted }: DeleteJarFormProps) {
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  async function handleDelete() {
+    if (saving) return
+    setError(null)
+    setSaving(true)
+    try {
+      await upsert('jars', { ...jar, archived: true, pinOrder: null, deleted: true })
+      onDeleted(jar)
+    } catch {
+      setError('Could not delete the jar. Try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2 text-sm text-fg">
+        {!jar.archived && saved > 0 ? (
+          <p>{formatPeso(saved)} goes back to Free to spend. It never left your accounts.</p>
+        ) : null}
+        <p>Past entries stay in Activity.</p>
+      </div>
+
+      {error ? (
+        <p role="alert" className="flex items-center gap-2 text-sm text-fg">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-bad" />
+          {error}
+        </p>
+      ) : null}
+
+      <div className="flex items-center gap-2 pt-2">
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={saving}
+          className="min-h-[44px] flex-1 rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={saving}
+          className="min-h-[44px] flex-1 rounded-[12px] bg-bad px-4 text-sm text-canvas transition duration-150 hover:opacity-90 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+        >
+          Delete jar
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Savings jars screen for creating, pinning, funding, withdrawing from, and deleting goal jars. */
 export function JarsScreen() {
   const accounts = useAccounts()
   const jars = useJars()
   const entries = useEntries()
 
   const activeJars = sortActiveJars(jars.filter((jar) => !jar.archived))
-  const archivedJars = jars.filter((jar) => jar.archived)
+  const archivedJars = jars.filter((jar) => jar.archived && jar.deleted !== true)
 
   const totalCentavos = totalBalance(accounts, entries)
   const freeCentavos = freeToSpend(accounts, jars, entries)
@@ -272,16 +334,37 @@ export function JarsScreen() {
   const [pinMessage, setPinMessage] = useState<string | null>(null)
   const [showArchived, setShowArchived] = useState(false)
   const [undoState, setUndoState] = useState<UndoState | null>(null)
+  const [deletingJar, setDeletingJar] = useState<Jar | null>(null)
 
   const dismissUndo = useCallback(() => {
     setUndoState(null)
-  }, [])
+  }, [setUndoState])
 
   async function handleUndo() {
     if (!undoState) return
-    const { entryId } = undoState
     setUndoState(null)
-    await voidEntry(entryId)
+    if (undoState.kind === 'entry') {
+      await voidEntry(undoState.entryId)
+      return
+    }
+
+    const { previous } = undoState
+    // The pin only comes back if no other jar took the slot in the meantime.
+    const slotTaken = activeJars.some(
+      (jar) => jar.id !== previous.id && jar.pinOrder === previous.pinOrder,
+    )
+    await upsert('jars', {
+      ...previous,
+      pinOrder: slotTaken ? null : previous.pinOrder,
+      deleted: false,
+    })
+  }
+
+  function askDeleteJar(jar: Jar) {
+    setPinMessage(null)
+    setEditorOpen(false)
+    setEditingJar(null)
+    setDeletingJar(jar)
   }
 
   async function handleSaveJar(values: JarEditorValues) {
@@ -344,6 +427,11 @@ export function JarsScreen() {
   }
 
   const moveJarSaved = jarMove ? jarSaved(jarMove.jar, entries) : 0
+
+  // Prefer the live row so a sync that lands while the sheet is open is not overwritten.
+  const jarToDelete = deletingJar
+    ? (jars.find((jar) => jar.id === deletingJar.id) ?? deletingJar)
+    : null
 
   const totalSavedCentavos = activeJars.reduce((sum, jar) => sum + jarSaved(jar, entries), 0)
 
@@ -423,9 +511,6 @@ export function JarsScreen() {
                   <p
                     className={`flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] ${tone.muted}`}
                   >
-                    {isPinned ? (
-                      <span className="shrink-0">{`Pinned #${jar.pinOrder} · `}</span>
-                    ) : null}
                     <ItemIcon value={jar.emoji} className="h-5 w-5 shrink-0" />
                     <span className="truncate">{jar.name}</span>
                   </p>
@@ -555,13 +640,23 @@ export function JarsScreen() {
                       Saved {formatPeso(jarSaved(jar, entries))} / {formatPeso(jar.target)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleUnarchiveJar(jar)}
-                    className="min-h-[44px] shrink-0 rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
-                  >
-                    Unarchive
-                  </button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleUnarchiveJar(jar)}
+                      className="min-h-[44px] rounded-[12px] bg-raised px-4 text-sm text-fg transition duration-150 hover:bg-fg/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+                    >
+                      Unarchive
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${jar.name}`}
+                      onClick={() => askDeleteJar(jar)}
+                      className="min-h-[44px] rounded-[12px] px-3 text-sm text-bad transition duration-150 hover:bg-bad/10 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -578,7 +673,27 @@ export function JarsScreen() {
         }}
         onSave={handleSaveJar}
         onArchive={handleArchiveJar}
+        onDelete={askDeleteJar}
       />
+
+      <Sheet
+        open={jarToDelete !== null}
+        onClose={() => setDeletingJar(null)}
+        title={jarToDelete ? `Delete ${jarToDelete.name}?` : ''}
+      >
+        {jarToDelete ? (
+          <DeleteJarForm
+            key={jarToDelete.id}
+            jar={jarToDelete}
+            saved={jarSaved(jarToDelete, entries)}
+            onClose={() => setDeletingJar(null)}
+            onDeleted={(previous) => {
+              setDeletingJar(null)
+              setUndoState({ kind: 'jar', previous, message: `Deleted ${previous.name}` })
+            }}
+          />
+        ) : null}
+      </Sheet>
 
       <Sheet
         open={jarMove !== null}
@@ -600,7 +715,7 @@ export function JarsScreen() {
             onClose={() => setJarMove(null)}
             onCompleted={(entryId, message) => {
               setJarMove(null)
-              setUndoState({ entryId, message })
+              setUndoState({ kind: 'entry', entryId, message })
             }}
           />
         ) : null}

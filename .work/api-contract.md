@@ -54,6 +54,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 | pinOrder | 1 \| 2 \| 3 \| null | max 3 pinned |
 | archived | boolean | |
 | updatedAt | string | |
+| deleted | boolean (optional) | last sheet column; missing means false. A deleted jar also has archived = true and pinOrder = null; its row and entries are kept so sync cannot bring it back |
 
 ### entries (ledger)
 | field | type | notes |

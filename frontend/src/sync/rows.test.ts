@@ -43,6 +43,7 @@ const jars: Jar = {
   deadline: '2027-03-01',
   pinOrder: 2,
   archived: false,
+  deleted: false,
   updatedAt: '2026-12-13T20:05:00+08:00',
   synced: 0,
 }
@@ -110,6 +111,18 @@ describe('row serialization', () => {
       typeof cell === 'boolean' ? (cell ? 'TRUE' : 'FALSE') : typeof cell === 'number' ? String(cell) : cell,
     )
     expect(fromCells('jars', cells)).toMatchObject({ target: 4500000, pinOrder: 2, archived: false })
+  })
+
+  test('reads an old 8-cell jar row, and anything but TRUE, as not deleted', () => {
+    const old = ['jar-1', 'Laptop', 'jar', 1000, '', '', false, '2026-12-14T09:00:00+08:00']
+    expect(fromCells('jars', old)).toMatchObject({ id: 'jar-1', deleted: false })
+    for (const cell of ['', 'FALSE', 'yes', 1]) {
+      expect(fromCells('jars', [...old, cell])).toMatchObject({ deleted: false })
+    }
+    for (const cell of [true, 'TRUE']) {
+      expect(fromCells('jars', [...old, cell])).toMatchObject({ deleted: true })
+    }
+    expect(headerRow('jars').at(-1)).toBe('deleted')
   })
 
   test('rejects malformed rows', () => {

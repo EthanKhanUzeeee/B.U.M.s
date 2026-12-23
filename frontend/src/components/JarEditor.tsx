@@ -18,6 +18,7 @@ export interface JarEditorProps {
   onClose: () => void
   onSave: (values: JarEditorValues) => Promise<void> | void
   onArchive?: (jar: Jar) => Promise<void> | void
+  onDelete?: (jar: Jar) => void
 }
 
 const JAR_ICON_CHOICES: readonly IconKey[] = [
@@ -51,9 +52,10 @@ interface JarEditorFormProps {
   onClose: () => void
   onSave: (values: JarEditorValues) => Promise<void> | void
   onArchive?: (jar: Jar) => Promise<void> | void
+  onDelete?: (jar: Jar) => void
 }
 
-function JarEditorForm({ jar, onClose, onSave, onArchive }: JarEditorFormProps) {
+function JarEditorForm({ jar, onClose, onSave, onArchive, onDelete }: JarEditorFormProps) {
   const [name, setName] = useState(() => jar?.name ?? '')
   const [emoji, setEmoji] = useState(() => jar?.emoji ?? 'jar')
   const [targetText, setTargetText] = useState(() => (jar ? formatCentavosInput(jar.target) : ''))
@@ -194,13 +196,24 @@ function JarEditorForm({ jar, onClose, onSave, onArchive }: JarEditorFormProps) 
             </button>
           ) : null}
         </div>
+
+        {jar && onDelete ? (
+          <button
+            type="button"
+            onClick={() => onDelete(jar)}
+            disabled={saving}
+            className="min-h-[44px] w-full rounded-[12px] px-4 text-sm text-bad transition duration-150 hover:bg-bad/10 active:scale-[0.98] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink"
+          >
+            Delete jar
+          </button>
+        ) : null}
       </div>
     </form>
   )
 }
 
-/** Bottom-sheet editor for creating, editing, or archiving a savings jar. */
-export function JarEditor({ open, jar, onClose, onSave, onArchive }: JarEditorProps) {
+/** Bottom-sheet editor for creating, editing, archiving, or deleting a savings jar. */
+export function JarEditor({ open, jar, onClose, onSave, onArchive, onDelete }: JarEditorProps) {
   return (
     <Sheet open={open} onClose={onClose} title={jar ? 'Edit jar' : 'New jar'}>
       <JarEditorForm
@@ -209,6 +222,7 @@ export function JarEditor({ open, jar, onClose, onSave, onArchive }: JarEditorPr
         onClose={onClose}
         onSave={onSave}
         onArchive={onArchive}
+        onDelete={onDelete}
       />
     </Sheet>
   )

@@ -48,6 +48,8 @@ export interface Jar {
   deadline: string | null
   pinOrder: 1 | 2 | 3 | null
   archived: boolean
+  /** Marker instead of row removal: sync would bring a removed row back. Missing means false. */
+  deleted?: boolean
   updatedAt: string
   synced: SyncFlag
 }

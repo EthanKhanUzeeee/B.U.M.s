@@ -146,3 +146,8 @@
 2026-12-23 10:33 | T027 | claude-builder | assumption | Arrows such as the back arrow are not emoji and stay.
 2026-12-23 10:40 | T027 | hub | pass | claude-builder (medium), reviewer PASS x2, hub layout fixes, tests 190/190, browser 375/768/1440 ok
 2026-12-23 12:56 | T028 | hub | pass | layout gaps closed at 768px and up, reviewer PASS, tests 190/190
+2026-12-23 17:14 | T029 | claude-builder | ready | pnpm check pass, 196/196 tests
+2026-12-23 17:14 | T029 | claude-builder | assumption | A sheet header row is rewritten only if blank or starting with id.
+2026-12-23 17:14 | T029 | claude-builder | assumption | Delete confirm uses the live jar row, not the snapshot taken when the sheet opened.
+2026-12-23 17:14 | T029 | claude-builder | assumption | Delete failure message is: Could not delete the jar. Try again.
+2026-12-23 17:17 | T029 | hub | pass | claude-builder (medium), reviewer PASS, tests 196/196, browser 375/768/1440 ok

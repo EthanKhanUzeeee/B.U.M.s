@@ -296,4 +296,118 @@ describe('JarsScreen', () => {
     })
     expect((await db.jars.get(createdJar.id))?.archived).toBe(true)
   })
+
+  async function seedSavingsJar(archived = false) {
+    await upsert('accounts', {
+      id: 'acc-cash',
+      name: 'Cash',
+      kind: 'cash',
+      emoji: 'cash',
+      openingBalance: 500_000,
+      lastCheckedAt: null,
+      archived: false,
+    })
+    await upsert('jars', {
+      id: 'jar-trip',
+      name: 'Japan Trip',
+      emoji: 'plane',
+      target: 200_000,
+      deadline: null,
+      pinOrder: archived ? null : 2,
+      archived,
+    })
+    await addEntry({ type: 'jar_add', jarId: 'jar-trip', amount: 120_000 })
+  }
+
+  async function openDeleteFromEditor() {
+    const card = await screen.findByTestId('jar-card-jar-trip')
+    fireEvent.click(within(card).getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete jar' }))
+    return screen.getByRole('dialog', { name: 'Delete Japan Trip?' })
+  }
+
+  test('jar cards no longer show a "Pinned #" label', async () => {
+    await seedSavingsJar()
+    render(<JarsScreen />)
+
+    const card = await screen.findByTestId('jar-card-jar-trip')
+    expect(card).not.toHaveTextContent('Pinned #')
+    expect(within(card).getByRole('button', { name: 'Pinned' })).toBeInTheDocument()
+  })
+
+  test('cancelling a delete changes nothing', async () => {
+    await seedSavingsJar()
+    render(<JarsScreen />)
+
+    const before = await screen.findByTestId('jar-card-jar-trip')
+    expect(before).toBeInTheDocument()
+    const jarBefore = await db.jars.get('jar-trip')
+
+    const dialog = await openDeleteFromEditor()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('jar-card-jar-trip')).toBeInTheDocument()
+    expect(await db.jars.get('jar-trip')).toEqual(jarBefore)
+  })
+
+  test('deletes a jar with savings, keeps the money and entries, and undo restores it', async () => {
+    await seedSavingsJar()
+    render(<JarsScreen />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('jars-summary')).toHaveTextContent('Free to spend ₱3,800.00')
+    })
+    const entriesBefore = await db.entries.toArray()
+
+    const dialog = await openDeleteFromEditor()
+    expect(dialog).toHaveTextContent(
+      '₱1,200.00 goes back to Free to spend. It never left your accounts.',
+    )
+    expect(dialog).toHaveTextContent('Past entries stay in Activity.')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete jar' }))
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('jar-card-jar-trip')).not.toBeInTheDocument()
+      expect(screen.getByTestId('jars-summary')).toHaveTextContent('Free to spend ₱5,000.00')
+    })
+    expect(screen.queryByRole('button', { name: /show archived/i })).not.toBeInTheDocument()
+    expect(await db.jars.get('jar-trip')).toMatchObject({
+      deleted: true,
+      archived: true,
+      pinOrder: null,
+    })
+    expect(await db.entries.toArray()).toEqual(entriesBefore)
+    expect(totalBalance(await db.accounts.toArray(), entriesBefore)).toBe(500_000)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Deleted Japan Trip')
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('jars-summary')).toHaveTextContent('Free to spend ₱3,800.00')
+    })
+    expect(screen.getByTestId('jar-card-jar-trip')).toHaveTextContent('₱1,200.00')
+    expect(await db.jars.get('jar-trip')).toMatchObject({
+      deleted: false,
+      archived: false,
+      pinOrder: 2,
+    })
+  })
+
+  test('deletes a jar from the archived list', async () => {
+    await seedSavingsJar(true)
+    render(<JarsScreen />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Show archived (1)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Japan Trip' }))
+    const dialog = screen.getByRole('dialog', { name: 'Delete Japan Trip?' })
+    expect(dialog).not.toHaveTextContent('goes back to Free to spend')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete jar' }))
+
+    await waitFor(() => {
+      expect(screen.queryByText('Japan Trip')).not.toBeInTheDocument()
+    })
+    expect(screen.queryByRole('button', { name: /archived/i })).not.toBeInTheDocument()
+    expect(await db.jars.get('jar-trip')).toMatchObject({ deleted: true, archived: true })
+  })
 })

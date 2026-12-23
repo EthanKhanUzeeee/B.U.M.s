@@ -146,6 +146,32 @@ describe('pull', () => {
   })
 })
 
+describe('deleted jars', () => {
+  test('extends an old jars header and keeps a deleted jar deleted after push and pull', async () => {
+    signedIn()
+    google.sheetId = 'sheet-1'
+    google.tabs.set('jars', [
+      headerRow('jars').slice(0, 8),
+      ['jar-1', 'Trip', 'jar', 1000, '', 1, false, '2026-12-14T09:00:00+08:00'],
+    ])
+
+    await syncNow()
+
+    expect(google.tabs.get('jars')![0]).toEqual(headerRow('jars'))
+    const pulled = (await db.jars.get('jar-1'))!
+    expect(pulled.deleted).toBe(false)
+
+    await upsert('jars', { ...pulled, archived: true, pinOrder: null, deleted: true })
+    await syncNow()
+    expect(google.tabs.get('jars')).toHaveLength(2)
+    expect(google.tabs.get('jars')![1][8]).toBe(true)
+
+    await db.jars.clear()
+    await syncNow()
+    expect(await db.jars.get('jar-1')).toMatchObject({ deleted: true, archived: true, pinOrder: null })
+  })
+})
+
 describe('failures and coalescing', () => {
   test('offline leaves rows unsynced without throwing, then the next trigger pushes them', async () => {
     signedIn()

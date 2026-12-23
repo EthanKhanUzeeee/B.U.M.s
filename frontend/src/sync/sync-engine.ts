@@ -13,6 +13,7 @@ import { loadGis, requestSignInToken, revokeAccessToken } from './google'
 import {
   SYNC_TABLES,
   fromCells,
+  headerRow,
   isNewer,
   sameCells,
   toCells,
@@ -192,6 +193,21 @@ async function pushTable(sheetId: string, table: SyncTable, rowById: Map<string,
   })
 }
 
+/**
+ * Sheets made before a column was added have a short header row. Only a blank row or a real header
+ * (first cell "id") is rewritten, so a data row is never overwritten.
+ */
+async function extendHeaders(sheetId: string, tabs: Record<SyncTable, unknown[][]>): Promise<void> {
+  const outdated = SYNC_TABLES.filter((table) => {
+    const header = tabs[table][0] ?? []
+    return header.length < headerRow(table).length && (header.length === 0 || header[0] === 'id')
+  })
+  await batchUpdateValues(
+    sheetId,
+    outdated.map((table) => ({ range: `${table}!A1`, values: [headerRow(table)] })),
+  )
+}
+
 async function syncOnce(): Promise<SyncResult> {
   let sheetId = await linkSpreadsheet()
   let tabs: Record<SyncTable, unknown[][]>
@@ -204,6 +220,8 @@ async function syncOnce(): Promise<SyncResult> {
     sheetId = await linkSpreadsheet()
     tabs = await readAllTabs(sheetId)
   }
+
+  await extendHeaders(sheetId, tabs)
 
   const result: SyncResult = { pulled: 0, pushed: 0, skipped: 0 }
   for (const table of SYNC_TABLES) {

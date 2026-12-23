@@ -46,3 +46,8 @@
 ## T028 empty space removed (2026-12-23)
 - Files: AppLayout (content up to 1440px), PinnedJars, PresetGrid, and the Home, Insights, Settings, Jars, Activity, Accounts screens.
 - Visual check: Home, Insights, Settings at 768px, 1024px and 1440px.
+
+## T029 delete a jar (2026-12-23)
+- Files: types.ts, sync/rows.ts, sync/sync-engine.ts, JarEditor.tsx, JarsScreen.tsx and tests; api-contract.md (new last jars column `deleted`).
+- A deleted jar keeps its row (`archived` and `deleted` true) so sync cannot bring it back; its entries stay in Activity.
+- Visual check: Jars at 375px, 768px and 1440px (edit sheet, confirm sheet, archived row).

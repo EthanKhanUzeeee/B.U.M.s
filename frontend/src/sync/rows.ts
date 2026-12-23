@@ -25,6 +25,7 @@ type ColumnKind =
   | 'intOrNull'
   | 'nonNegInt'
   | 'bool'
+  | 'flag'
   | 'timestamp'
   | { oneOf: readonly (string | number)[]; nullable?: boolean }
 
@@ -76,6 +77,8 @@ export const COLUMNS: Record<SyncTable, readonly Column[]> = {
     col('pinOrder', { oneOf: [1, 2, 3], nullable: true }),
     col('archived', 'bool'),
     col('updatedAt', 'timestamp'),
+    // Added after the sheet shipped: stays last so existing columns do not shift.
+    col('deleted', 'flag'),
   ],
   entries: [
     col('id', 'id'),
@@ -181,6 +184,9 @@ function parseCell(kind: ColumnKind, value: unknown): unknown {
         if (upper === 'FALSE') return false
       }
       return INVALID
+    case 'flag':
+      // Older rows have no cell here, so anything but TRUE is false rather than invalid.
+      return value === true || (typeof value === 'string' && value.trim().toUpperCase() === 'TRUE')
   }
 }
 
