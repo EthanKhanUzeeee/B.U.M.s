@@ -30,16 +30,12 @@ git clone https://github.com/EthanKhanUzeeee/BUMs.git
 cd BUMs
 ```
 
-## Step 2: Set up the database (Google Sheets)
+## Step 2: Know where your data is saved
 
-BUMs saves data on your device first and syncs it to a Google Sheet called "BUMs Data" that the app creates in your Drive. You only set up the Google sign-in once:
+There is no database to set up and no account to create. BUMs saves everything on the device you use it on, inside the browser. Your phone and laptop do not share data.
 
-1. Open https://console.cloud.google.com and create a project named `bums`.
-2. Go to **APIs & Services → Library** and enable **Google Sheets API** and **Google Drive API**.
-3. Go to **OAuth consent screen**: choose External, keep it in **Testing**, and add your own Google email as the only test user.
-4. Go to **Credentials → Create credentials → OAuth client ID → Web application**.
-5. Under **Authorized JavaScript origins** add `http://localhost:5173` (and your Render URL later).
-6. Copy the client ID into `frontend/.env` (see Step 3).
+- **Keep it safe:** open **Settings > Backup** and tap **Export backup** to download a `.json` file. Clearing your browser's site data erases BUMs, so export now and then.
+- **Move it to another device:** send that file to the other device, open **Settings > Backup** there and import it. Importing replaces all data on that device.
 
 ## Step 3: Start the frontend (the website)
 
@@ -50,12 +46,6 @@ cd frontend
 ```powershell
 pnpm install
 ```
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Open `.env` and paste your client ID after `VITE_GOOGLE_CLIENT_ID=`. Then:
 
 ```powershell
 pnpm dev

@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { AddSheet } from './AddSheet'
-import { SyncStatusDot } from '../sync/SyncStatusDot'
 import {
   ActivityIcon,
   GridIcon,
@@ -52,12 +51,6 @@ export function AppLayout({ children }: AppLayoutProps) {
           hideNav ? '' : 'md:max-w-none md:pl-[248px]'
         }`}
       >
-        {!hideNav ? (
-          // Sits in the top padding strip, above any header buttons. Sidebar shows its own dot at `md`.
-          <div className="absolute top-0 right-3 z-20 md:hidden">
-            <SyncStatusDot />
-          </div>
-        ) : null}
         <main
           className={
             hideNav
@@ -134,11 +127,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                   + Add
                 </button>
               </div>
-            </div>
-
-            <div className="hidden md:mt-auto md:flex md:items-center md:gap-2 md:px-3 md:pt-4">
-              <SyncStatusDot />
-              <span className="font-mono text-xs uppercase tracking-[0.08em] text-fg/60">Sync</span>
             </div>
           </nav>
         ) : null}

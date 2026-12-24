@@ -70,7 +70,7 @@ async function resolveHead(id: string): Promise<Entry> {
   const seen = new Set<string>([current.id])
   for (;;) {
     const successors: Entry[] = await db.entries.where('supersedes').equals(current.id).toArray()
-    // A fork should not happen locally; if sync ever creates one, the newest write wins.
+    // A fork should not happen locally; if one ever appears, the newest write wins.
     const next: Entry | undefined = successors.reduce<Entry | undefined>(
       (best, e) =>
         !best || e.updatedAt > best.updatedAt || (e.updatedAt === best.updatedAt && e.id > best.id)

@@ -20,7 +20,7 @@
 - Breakpoints: mobile single column (max 480px) + bottom nav. `md` ≥768px: sidebar 248px, add sheet as centered dialog. `lg` ≥1024px: desktop dashboard (stat tiles + chart + recent activity, see `design/desktop-layout.md`). `xl` ≥1280px 3-column grids.
 - States: every interactive component designs default, hover (`raised`), pressed (`scale-[0.98]` + lighter), focus (2px pink ring, offset 2), disabled (40%), empty, loading, error.
 - Motion: 150ms press/hover, 200-250ms sheets/fades/slides, ease-out; hero number counts up in 400ms. Skeletons in tile shapes for loading. Honor `prefers-reduced-motion`.
-- Empty state: simple geometric graphic + one line + one button. Error: inline red-dot line, "SYNC FAILED · Retry".
+- Empty state: simple geometric graphic + one line + one button. Error: inline red-dot line, "IMPORT FAILED · Retry".
 - Copy: telemetry voice ("LOGGED · ₱75 · FOOD"); buttons verb + thing ("Add expense", "Save jar"); English only; no emoji in app text.
 - Reuse components in `frontend/src/components/`: ScreenHeader, BigAmount, StackCard, CardStack, PillBar, Sheet, UndoBar.
 - Money is integer centavos; format with `formatPeso`/`splitPeso` from `src/data/money.ts`.

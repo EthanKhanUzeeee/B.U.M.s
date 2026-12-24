@@ -6,7 +6,7 @@ Style: `ui-spec.md` (dark tiles, labels + numbers, 1px hairlines, one pink accen
 ## Shell (md and up)
 - Sidebar 248px, fixed, `bg-canvas`, 1px `fg/10` right hairline. Wordmark "BUMs" 32px bold.
 - Nav: Home, Activity, Jars, Insights, Accounts, Settings. Active = `raised` pill with `fg` text; inactive `fg/60`, hover `raised`.
-- "+ Add" is the one pink button; sync status sits at the bottom.
+- "+ Add" is the one pink button.
 - Content max 1120px, 40px side padding. Add sheet is a centered dialog.
 
 ## Home dashboard (lg and up)

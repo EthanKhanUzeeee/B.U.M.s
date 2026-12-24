@@ -13,20 +13,28 @@ async function seedSetupDone() {
 }
 
 beforeEach(async () => {
-  // These tests are about the shell, so a developer's .env must not put the login screen in front.
-  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
   await Promise.all(db.tables.map((table) => table.clear()))
 })
 
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
-  vi.unstubAllEnvs()
 })
 
 describe('App shell', () => {
   beforeEach(async () => {
     await seedSetupDone()
+  })
+
+  test('opens straight to Home without a login', async () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /sign in/i })).not.toBeInTheDocument()
   })
 
   test('renders the 4 primary navigation links inside MemoryRouter', async () => {

@@ -68,3 +68,8 @@
 - Files: new screens/LoginScreen.tsx (RequireLogin), App.tsx, SettingsScreen.tsx, sync/google.ts, sync-engine.ts, use-sync.ts, SyncStatusDot.tsx and tests; frontend/README.md.
 - Only a sign-in button opens Google. The token stays in memory (about 1 hour), so a reload shows the login screen; expiry mid-session only pauses sync.
 - Not verified: a real Google login (needs the owner's account).
+
+## T035 Google sign-in and Sheets sync removed (2026-12-24)
+- Files: sync/ and LoginScreen deleted; App, main, AppLayout, SettingsScreen, READMEs, render.yaml, api-contract.md.
+- Data lives only on each device; Settings > Backup moves it. The Dexie schema, `synced` and `deleted` fields are unchanged on purpose, so old data and backups still load.
+- To revert, use git revert on the T035 commit; the sheet in Drive was not touched.

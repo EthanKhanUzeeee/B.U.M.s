@@ -13,7 +13,3 @@ services:
       - path: /sw.js
         name: Cache-Control
         value: no-cache
-    envVars:
-      # Google OAuth Web client ID; type it in the Render dashboard.
-      - key: VITE_GOOGLE_CLIENT_ID
-        sync: false

@@ -164,3 +164,14 @@
 2026-12-23 17:31 | T031 | hub | pass | claude-builder (medium), reviewer PASS, tests 232/232, browser ok
 2026-12-23 18:21 | T032 | hub | pass | green/red signed amounts, reviewer PASS, tests 236/236, browser ok
 2026-12-23 18:27 | T033 | hub | pass | whole entry rows tinted green/red, reviewer PASS, tests 236/236, browser ok
+2026-12-23 18:54 | T034 | claude-builder | fail | code done; 260/260 and build pass with empty client ID; 4 app-layout.test.tsx fails with local .env (file outside files_allowed)
+2026-12-23 18:54 | T034 | claude-builder | assumption | "Finished setup" means settings.setupDone === true on this device.
+2026-12-23 18:54 | T034 | claude-builder | assumption | Account emails are compared without regard to case.
+2026-12-23 18:54 | T034 | claude-builder | assumption | With no linked account, any account is accepted and the saved sheet id is cleared.
+2026-12-23 18:54 | T034 | claude-builder | assumption | Rejected different account is revoked; failed email lookup only discards the token.
+2026-12-23 18:54 | T034 | claude-builder | assumption | "Sign in to sync" dot uses warn color, linked devices only; Offline takes precedence.
+2026-12-23 18:54 | T034 | claude-builder | assumption | Login screen copy is "BUMs" / "Sign in to open your budget."
+- 2026-12-23 18:56 | T034 | hub | pass | checks 260/260, reviewer PASS, browser ok
+2026-12-24 10:16 | T035 | claude-builder | ready | Google sign-in and Sheets sync removed; pnpm check passed, 208/208
+2026-12-24 10:16 | T035 | claude-builder | assumption | The recorded owner decision of 2026-12-24 covers deleting the listed files.
+2026-12-24 10:16 | T035 | claude-builder | assumption | Backup line copy: Data is saved only on this device. Export a backup to keep it safe or move it to another device.

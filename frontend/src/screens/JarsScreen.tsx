@@ -428,7 +428,7 @@ export function JarsScreen() {
 
   const moveJarSaved = jarMove ? jarSaved(jarMove.jar, entries) : 0
 
-  // Prefer the live row so a sync that lands while the sheet is open is not overwritten.
+  // Prefer the live row so a change made while the sheet is open is not overwritten.
   const jarToDelete = deletingJar
     ? (jars.find((jar) => jar.id === deletingJar.id) ?? deletingJar)
     : null

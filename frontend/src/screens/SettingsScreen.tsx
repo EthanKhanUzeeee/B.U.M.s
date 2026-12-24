@@ -17,9 +17,6 @@ import {
 } from '../features/backup'
 import { buildDailyReminderIcs } from '../features/ics'
 import { useAccounts, useCategories, usePresets, useSettingsStatus } from '../hooks/useLiveData'
-import { isSyncConfigured } from '../sync/config'
-import { signIn, signOut, syncNow } from '../sync/sync-engine'
-import { pendingLabel, usePendingCount, useSyncStatus } from '../sync/use-sync'
 
 const inputClass =
   'min-h-[44px] w-full rounded-2xl border border-ink/10 bg-white px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
@@ -85,7 +82,7 @@ export function SettingsScreen() {
       </div>
 
       {/* Two independent columns at lg, so a short section never leaves a hole beside a tall one.
-          On phones the wrappers dissolve and backup and sync stay last. */}
+          On phones the wrappers dissolve and backup stays last. */}
       <div className="contents lg:flex lg:flex-col lg:gap-8">
         {settings ? (
           <>
@@ -93,9 +90,8 @@ export function SettingsScreen() {
             <AlertsSection settings={settings} />
           </>
         ) : null}
-        <div className="space-y-8 max-lg:order-last">
+        <div className="max-lg:order-last">
           <BackupSection />
-          <GoogleSyncSection />
         </div>
       </div>
 
@@ -108,110 +104,6 @@ export function SettingsScreen() {
         />
       </div>
     </section>
-  )
-}
-
-function formatSyncedAt(iso: string | null): string {
-  if (!iso) return 'Never'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return 'Never'
-  return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })
-}
-
-function GoogleSyncSection() {
-  const status = useSyncStatus()
-  const pending = usePendingCount()
-  const [signingIn, setSigningIn] = useState(false)
-
-  async function signInAgain() {
-    setSigningIn(true)
-    await signIn()
-    setSigningIn(false)
-  }
-
-  if (!isSyncConfigured()) {
-    return (
-      <SettingsSection title="Google sync">
-        <div className="space-y-1 rounded-[24px] bg-mist p-4">
-          <p className="text-sm font-semibold text-ink">Add VITE_GOOGLE_CLIENT_ID to .env</p>
-          <p className="text-sm font-medium text-ink/60">
-            Sync is off, so your data stays on this device. Export a backup to be safe.
-          </p>
-        </div>
-      </SettingsSection>
-    )
-  }
-
-  if (!status.email) {
-    return (
-      <SettingsSection title="Google sync">
-        <div className="space-y-3 rounded-[24px] bg-mist p-4">
-          <p className="text-sm font-medium text-ink/60">
-            Keep your phone and laptop in step through a “BUMs Data” sheet in your Google Drive.
-          </p>
-          <button type="button" className={primaryButtonClass} onClick={() => void signIn()}>
-            Sign in with Google
-          </button>
-          {status.message ? <p className="text-xs font-medium text-ink">{status.message}</p> : null}
-        </div>
-      </SettingsSection>
-    )
-  }
-
-  const syncing = status.phase === 'syncing'
-  return (
-    <SettingsSection title="Google sync">
-      <div className="space-y-3 rounded-[24px] bg-mist p-4">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-ink">Signed in as {status.email}</p>
-          <p className="text-xs font-medium text-ink/60">
-            Last synced: {formatSyncedAt(status.lastSyncedAt)}
-          </p>
-          <p className="text-xs font-medium text-ink/60">
-            {pending > 0 ? pendingLabel(pending) : 'Everything is synced'}
-          </p>
-        </div>
-        {status.phase === 'offline' || !status.online ? (
-          <p className="text-xs font-medium text-ink">
-            Offline. Changes will sync when you reconnect.
-          </p>
-        ) : status.message ? (
-          <p role="status" className="text-xs font-medium text-ink">
-            {status.message}
-          </p>
-        ) : null}
-        {status.skipped > 0 ? (
-          <p className="text-xs font-medium text-ink/60">
-            {status.skipped} row{status.skipped === 1 ? '' : 's'} in the sheet could not be read and
-            were skipped.
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
-          {status.phase === 'needs-auth' ? (
-            <button
-              type="button"
-              className={primaryButtonClass}
-              disabled={signingIn}
-              onClick={() => void signInAgain()}
-            >
-              {signingIn ? 'Signing in…' : 'Sign in again'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={primaryButtonClass}
-              disabled={syncing}
-              onClick={() => void syncNow()}
-            >
-              {syncing ? 'Syncing…' : 'Sync now'}
-            </button>
-          )}
-          <button type="button" className={secondaryButtonClass} onClick={() => void signOut()}>
-            Sign out
-          </button>
-        </div>
-      </div>
-    </SettingsSection>
   )
 }
 
@@ -641,6 +533,10 @@ function BackupSection() {
   return (
     <SettingsSection title="Backup">
       <div className="space-y-3 rounded-[24px] bg-mist p-4">
+        <p className="text-sm font-medium text-ink/60">
+          Data is saved only on this device. Export a backup to keep it safe or move it to another
+          device.
+        </p>
         <button type="button" className={primaryButtonClass} onClick={() => void handleExport()}>
           Export backup
         </button>
@@ -665,7 +561,7 @@ function BackupSection() {
             className="space-y-3 rounded-[20px] bg-white p-4"
           >
             <p className="text-sm font-semibold text-ink">
-              Replace all data on this phone with this backup ({pending.tables.entries.length}{' '}
+              Replace all data on this device with this backup ({pending.tables.entries.length}{' '}
               entries, {pending.tables.accounts.length} accounts)? This cannot be undone.
             </p>
             <div className="flex justify-end gap-2">

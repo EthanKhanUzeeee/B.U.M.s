@@ -65,10 +65,21 @@ describe('SettingsScreen', () => {
     renderSettings()
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.getByText('Make it yours')).toBeInTheDocument()
-    for (const name of ['Check-in time', 'Trade-off alerts', 'Categories', 'Presets', 'Backup', 'Google sync']) {
+    for (const name of ['Check-in time', 'Trade-off alerts', 'Categories', 'Presets', 'Backup']) {
       expect(await screen.findByRole('region', { name })).toBeInTheDocument()
     }
     expect(screen.getByRole('button', { name: 'Add reminder to my calendar' })).toBeInTheDocument()
+  })
+
+  test('has no Google section and says where data is saved', async () => {
+    renderSettings()
+    await screen.findByRole('button', { name: /Lunch is a need/ })
+
+    expect(screen.queryByRole('region', { name: /google/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /google|sign in|sync/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Backup' })).toHaveTextContent(
+      'Data is saved only on this device.',
+    )
   })
 
   test('the Need/Want toggle saves the category kind', async () => {

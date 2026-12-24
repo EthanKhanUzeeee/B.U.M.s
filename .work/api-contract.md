@@ -2,16 +2,16 @@ v0 — 2026-12-13
 
 # BUMs data contract
 
-No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it to one Google Sheet ("BUMs Data") in the owner's Drive. This file is the single source of truth for data shapes. Only the hub edits it.
+No backend. The frontend stores data on-device only (Dexie / IndexedDB). Google Sheets sync was removed on 2026-12-24 (T035). This file is the single source of truth for data shapes. Only the hub edits it.
 
 ## Rules
 - Money is stored as **integer centavos** (₱75.50 → 7550). Never floats.
 - IDs are `crypto.randomUUID()` strings.
 - Timestamps are ISO 8601 strings in local time with offset (e.g. `2026-12-13T20:05:00+08:00`).
 - The ledger (`entries`) is **append-only**. An edit or undo appends a new entry with `supersedes = <old id>`; an undo appends one with `voided = true`. The live ledger = entries not superseded by a later entry, minus voided ones.
-- Every record has `updatedAt` and `synced` (0/1, local only, not sent to Sheets).
+- Every record has `updatedAt` and `synced` (0/1, unused since T035; kept so old data and backup files stay valid).
 
-## Tables (Dexie store = Sheet tab, same columns)
+## Tables (Dexie stores)
 
 ### accounts
 | field | type | notes |
@@ -24,7 +24,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 | lastCheckedAt | string \| null | last balance check |
 | archived | boolean | |
 | updatedAt | string | |
-| deleted | boolean (optional) | last sheet column; missing means false. A deleted account also has archived = true; its row and entries are kept so sync cannot bring it back |
+| deleted | boolean (optional) | missing means false. A deleted account also has archived = true; its row and entries are kept so its history stays readable |
 
 ### categories
 | id | string | |
@@ -55,7 +55,7 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 | pinOrder | 1 \| 2 \| 3 \| null | max 3 pinned |
 | archived | boolean | |
 | updatedAt | string | |
-| deleted | boolean (optional) | last sheet column; missing means false. A deleted jar also has archived = true and pinOrder = null; its row and entries are kept so sync cannot bring it back |
+| deleted | boolean (optional) | missing means false. A deleted jar also has archived = true and pinOrder = null; its row and entries are kept so its history stays readable |
 
 ### entries (ledger)
 | field | type | notes |
@@ -93,6 +93,5 @@ No backend. The frontend stores data on-device (Dexie / IndexedDB) and syncs it 
 - `freeToSpend` = totalBalance − sum of jarSaved over non-archived jars.
 - Spending for insights = expenses + transfer fees.
 
-## Sync (later ticket)
-- Push: unsynced rows are appended/updated in their tab by `id`. Pull: on open, focus and pull-to-refresh, rows newer than local `updatedAt` win.
-- Status: "Synced" or "N waiting to sync".
+## Moving data between devices
+- Settings > Backup exports one JSON file with every table; importing it replaces all data on that device.

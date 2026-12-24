@@ -10,7 +10,7 @@ export interface Account {
   openingBalance: number
   lastCheckedAt: string | null
   archived: boolean
-  /** Marker instead of row removal: sync would bring a removed row back. Missing means false. */
+  /** Marker instead of row removal: its history must stay readable. Missing means false. */
   deleted?: boolean
   updatedAt: string
   synced: SyncFlag
@@ -50,7 +50,7 @@ export interface Jar {
   deadline: string | null
   pinOrder: 1 | 2 | 3 | null
   archived: boolean
-  /** Marker instead of row removal: sync would bring a removed row back. Missing means false. */
+  /** Marker instead of row removal: its history must stay readable. Missing means false. */
   deleted?: boolean
   updatedAt: string
   synced: SyncFlag

@@ -62,3 +62,6 @@ Bottom nav: Home · Activity · **+** · Jars · Insights.
 - No backend. Sign in with Google, `drive.file` scope; OAuth app in Testing mode with only the owner's email.
 - Hosting: Render static site.
 - Owner setup once: Google Cloud project + OAuth client ID (guided at build time).
+
+## Change 2026-12-24
+- The owner removed Google sign-in and Google Sheets sync (T035). Data lives only on each device; move it with a backup file. This replaces the Data, Sync and Google lines above.
